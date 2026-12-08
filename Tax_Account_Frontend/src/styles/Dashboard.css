@@ -1,0 +1,366 @@
+
+/* ==============================
+   Global Dashboard Styles
+================================= */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body {
+  overflow: hidden;
+}
+
+.dashboard-layout {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  background-color: #ffffff;
+}
+
+/* ==============================
+   Navbar
+================================= */
+
+.navbar {
+  height: 52px;
+  min-height: 52px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  background-color: #0866e8;
+  color: #ffffff;
+  z-index: 10;
+}
+
+.navbar-brand {
+  font-size: 19px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.navbar-search {
+  width: 260px;
+}
+
+.navbar-search .fui-Input {
+  width: 100%;
+  background-color: #ffffff;
+}
+
+/* Navbar Icons */
+
+.navbar-icon-button {
+  width: 35px;
+  height: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 4px;
+  background-color: transparent;
+  color: #ffffff;
+  font-size: 21px;
+  cursor: pointer;
+}
+
+.navbar-icon-button:hover {
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+/* ==============================
+   Navbar Dropdown
+================================= */
+
+.navbar-menu-wrapper {
+  position: relative;
+}
+
+.navbar-dropdown {
+  position: absolute;
+  top: 43px;
+  right: 0;
+  width: 190px;
+  padding: 10px;
+  background-color: #ffffff;
+  color: #242424;
+  border: 1px solid #e5e5e5;
+  border-radius: 6px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+  z-index: 20;
+}
+
+.dropdown-heading {
+  margin: 5px 8px 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.navbar-dropdown button {
+  width: 100%;
+  display: block;
+  padding: 10px;
+  border: none;
+  border-radius: 4px;
+  background-color: transparent;
+  color: #333333;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.navbar-dropdown button:hover {
+  background-color: #f2f5f9;
+}
+
+/* ==============================
+   User Profile
+================================= */
+
+.profile-button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+  border: none;
+  background-color: transparent;
+  cursor: pointer;
+}
+
+.profile-initials {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: #e5e7eb;
+  color: #174ea6;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.profile-chevron {
+  color: #ffffff;
+  font-size: 14px;
+}
+
+.profile-dropdown {
+  width: 220px;
+}
+
+.profile-name {
+  margin: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.profile-role {
+  margin: 8px;
+  color: #777777;
+  font-size: 12px;
+}
+
+/* ==============================
+   Dashboard Body
+================================= */
+
+.dashboard-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+/* ==============================
+   Sidebar
+================================= */
+
+.sidebar {
+  width: 205px;
+  min-width: 205px;
+  height: 100%;
+  overflow-y: auto;
+  background-color: #ffffff;
+  border-right: 1px solid #e5e5e5;
+}
+
+.sidebar-navigation {
+  padding: 10px 8px;
+}
+
+.sidebar-section {
+  padding: 5px 0 12px;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.sidebar-section:last-child {
+  border-bottom: none;
+}
+
+.sidebar-heading {
+  margin: 10px;
+  color: #242424;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+/* Sidebar Navigation Items */
+
+.sidebar-item {
+  width: 100%;
+  height: 37px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 2px 0;
+  padding: 0 12px;
+  border: none;
+  border-radius: 4px;
+  background-color: transparent;
+  color: #333333;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.sidebar-item:hover {
+  background-color: #f3f6fa;
+}
+
+.sidebar-item.active {
+  background-color: #eaf2ff;
+  color: #0866e8;
+  font-weight: 600;
+}
+
+.sidebar-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+}
+
+/* ==============================
+   Main Dashboard Content
+================================= */
+
+.dashboard-content {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow-y: auto;
+  padding: 0 15px;
+  background-color: #ffffff;
+}
+
+/* Breadcrumb */
+
+.breadcrumb {
+  height: 35px;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid #eeeeee;
+  color: #555555;
+  font-size: 13px;
+}
+
+/* Welcome Message */
+
+.welcome-section {
+  padding: 15px 0;
+}
+
+.welcome-section h2 {
+  margin: 0;
+  color: #333333;
+  font-size: 18px;
+  font-weight: 400;
+}
+
+/* ==============================
+   Scrollbar
+================================= */
+
+.sidebar::-webkit-scrollbar,
+.dashboard-content::-webkit-scrollbar {
+  width: 5px;
+}
+
+.sidebar::-webkit-scrollbar-thumb,
+.dashboard-content::-webkit-scrollbar-thumb {
+  background-color: #cccccc;
+  border-radius: 10px;
+}
+
+/* ==============================
+   Responsive Design
+================================= */
+
+@media (max-width: 768px) {
+
+  .navbar {
+    padding: 0 12px;
+  }
+
+  .navbar-actions {
+    gap: 8px;
+  }
+
+  .navbar-search {
+    width: 150px;
+  }
+
+  .sidebar {
+    width: 175px;
+    min-width: 175px;
+  }
+
+}
+
+@media (max-width: 480px) {
+
+  .navbar-brand {
+    font-size: 15px;
+  }
+
+  .navbar-search {
+    display: none;
+  }
+
+  .sidebar {
+    width: 145px;
+    min-width: 145px;
+  }
+
+  .sidebar-item {
+    gap: 8px;
+    padding: 0 7px;
+    font-size: 12px;
+  }
+
+  .dashboard-content {
+    padding: 0 10px;
+  }
+
+}

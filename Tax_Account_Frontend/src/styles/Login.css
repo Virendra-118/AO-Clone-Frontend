@@ -1,0 +1,129 @@
+
+/* Main Login Container */
+.Login-container {
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #f3f5f9;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+/* Login Card */
+.Login-card {
+    width: 100%;
+    max-width: 430px;
+    background-color: #ffffff;
+    padding: 40px 35px;
+    border-radius: 14px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.10);
+    box-sizing: border-box;
+}
+
+/* Login Header */
+.Login-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.Login-header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0 0 10px;
+}
+
+.Login-header p {
+    font-size: 14px;
+    color: #64748b;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* Form Layout */
+.Login-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+/* Fluent UI Field */
+.Login-card .fui-Field {
+    width: 100%;
+}
+
+/* Input Styling */
+.Login-input {
+    width: 100%;
+    min-height: 46px;
+    border-radius: 7px;
+}
+
+/* Password Toggle */
+.password-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #64748b;
+    padding: 5px;
+}
+
+.password-toggle:hover {
+    color: #4f46e5;
+}
+
+/* Login Button */
+.Login-button {
+    width: 100%;
+    min-height: 46px;
+    margin-top: 5px;
+    border-radius: 7px;
+    font-size: 15px;
+    font-weight: 600;
+    background-color: #4f46e5;
+}
+
+.Login-button:hover {
+    background-color: #4338ca;
+}
+
+/* Login Footer */
+.Login-footer {
+    text-align: center;
+    margin-top: 25px;
+}
+
+.Login-footer p {
+    font-size: 14px;
+    color: #64748b;
+    margin: 0;
+}
+
+.Login-footer a {
+    color: #4f46e5;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.Login-footer a:hover {
+    color: #3730a3;
+    text-decoration: underline;
+}
+
+/* Responsive Design */
+@media (max-width: 480px) {
+    .Login-container {
+        padding: 15px;
+    }
+
+    .Login-card {
+        padding: 30px 22px;
+    }
+
+    .Login-header h1 {
+        font-size: 24px;
+    }
+}
