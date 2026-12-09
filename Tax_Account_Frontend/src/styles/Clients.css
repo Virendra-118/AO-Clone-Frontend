@@ -235,6 +235,16 @@
   font-size: 11px;
 }
 
+.business-name-link {
+  color: #0f6cbd;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.business-name-link:hover {
+  text-decoration: underline;
+}
+
 /* Form Actions */
 
 .form-actions {

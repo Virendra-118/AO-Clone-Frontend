@@ -313,6 +313,21 @@ body {
   border-radius: 10px;
 }
 
+
+.tax-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 25px;
+  margin-bottom: 20px;
+}
+
+.tax-toolbar-right {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
 /* ==============================
    Responsive Design
 ================================= */

@@ -15,6 +15,10 @@ const App = () => {
           <Route path="/" element={<Login />} />
           <Route path="/register" element={<Registration />} />
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route
+  path="/dashboard/:businessId"
+  element={<Dashboard />}
+/>
           <Route path="SA100" element = {<SA100MainForm/>}/>
           
         </Routes>

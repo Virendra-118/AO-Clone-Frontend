@@ -1,6 +1,7 @@
 
 import { useState, useEffect } from "react";
 import { useFormik } from "formik";
+import { useNavigate } from "react-router-dom";
 import {
   Business as addBusiness,
   getBusinesses,
@@ -61,6 +62,11 @@ const initialValues = {
 
 const Clients = () => {
 
+  const navigate = useNavigate();
+
+  const handleBusinessClick = (businessId: string) => {
+    navigate(`/dashboard/${businessId}`);
+  };
   // Active Tab
 
   const [activeTab, setActiveTab] =
@@ -164,6 +170,10 @@ const Clients = () => {
     setIsContactSectionOpen(false);
     setIsBusinessDrawerOpen(true);
   };
+
+  //   const handleBusinessClick = (businessId: string) => {
+  //   navigate(`/dashboard/${businessId}`);
+  // };
 
   // Close Business Drawer
 
@@ -280,9 +290,8 @@ const Clients = () => {
 
           <button
             key={tab}
-            className={`clients-tab ${
-              activeTab === tab ? "active" : ""
-            }`}
+            className={`clients-tab ${activeTab === tab ? "active" : ""
+              }`}
             onClick={() => setActiveTab(tab)}
           >
             {tab}
@@ -398,6 +407,7 @@ const Clients = () => {
 
                 <thead>
                   <tr>
+                    <th>Client Id</th>
                     <th>Business Name</th>
                     <th>Business Type</th>
                     <th>Contact Person</th>
@@ -411,12 +421,23 @@ const Clients = () => {
                 </thead>
 
                 <tbody>
-
                   {filteredBusinesses.map(business => (
-
                     <tr key={business.id}>
 
-                      <td>{business.businessName}</td>
+                      <td>{business.id}</td>
+
+                      <td>
+                        <span
+                          onClick={() => handleBusinessClick(business.id)}
+                          style={{
+                            color: "#0f6cbd",
+                            cursor: "pointer",
+                            textDecoration: "underline",
+                          }}
+                        >
+                          {business.businessName}
+                        </span>
+                      </td>
 
                       <td>{business.businessType}</td>
 
@@ -432,21 +453,18 @@ const Clients = () => {
 
                       <td>
                         <span
-                          className={`business-status ${
-                            (business.status ?? "Active").toLowerCase()
-                          }`}
+                          className={`business-status ${(business.status ?? "Active").toLowerCase()
+                            }`}
                         >
                           {business.status ?? "Active"}
                         </span>
                       </td>
+
                       <td>{business.notes || "-"}</td>
 
                     </tr>
-
                   ))}
-
                 </tbody>
-
               </table>
 
             </div>
@@ -506,7 +524,11 @@ const Clients = () => {
 
                       <td>{business.notes || "-"}</td>
 
-                      <td>{business.businessName}</td>
+                      <td>
+                        <span className="business-name-link" onClick={() => handleBusinessClick(business.id)}>
+
+                        </span>
+                      </td>
 
                     </tr>
 
