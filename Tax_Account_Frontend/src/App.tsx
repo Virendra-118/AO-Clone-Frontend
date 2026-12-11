@@ -19,7 +19,7 @@ const App = () => {
   path="/dashboard/:businessId"
   element={<Dashboard />}
 />
-          <Route path="SA100" element = {<SA100MainForm/>}/>
+          <Route path="/SA100" element = {<SA100MainForm/>}/>
           
         </Routes>
       </BrowserRouter>

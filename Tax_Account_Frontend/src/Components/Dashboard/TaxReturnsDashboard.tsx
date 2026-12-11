@@ -2,15 +2,16 @@
 
 import { useState } from "react";
 import {
-  Button,
-  Input,
-  Dropdown,
-  Option,
   Dialog,
   DialogSurface,
-  DialogTitle,
   DialogBody,
+  DialogTitle,
   DialogActions,
+  Button,
+  Input,
+  Checkbox,
+  Dropdown,
+  Option,
 } from "@fluentui/react-components";
 
 import {
@@ -23,6 +24,7 @@ export default function TaxReturnsDashboard() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("Active");
   const [isAddTaxReturnOpen, setIsAddTaxReturnOpen] = useState(false);
+  const [taxYear, setTaxYear] = useState("");
 
   return (
     <div>
@@ -39,35 +41,113 @@ export default function TaxReturnsDashboard() {
 
         {/* tax return form popup */}
 
-        <Dialog
+    <Dialog
   open={isAddTaxReturnOpen}
   onOpenChange={(_, data) =>
     setIsAddTaxReturnOpen(data.open)
   }
 >
-  <DialogSurface>
+  <DialogSurface style={{ width: 700, maxWidth: "90%" }}>
     <DialogBody>
-      <DialogTitle>
-        Add Tax Return
-      </DialogTitle>
+      <DialogTitle>Add Tax Return</DialogTitle>
 
       <div
         style={{
           display: "flex",
           flexDirection: "column",
-          gap: "16px",
-          marginTop: "16px",
+          gap: 16,
+          marginTop: 16,
         }}
       >
-        <Input
-          placeholder="Tax Year"
-        />
+        {/* Tax Year & Ref No */}
 
-        <Input
-          placeholder="Reference Number"
-        />
+        <div style={{ display: "flex", gap: 16 }}>
+          <div style={{ flex: 1 }}>
+            <label>Tax Year</label>
 
-        <Input placeholder="Tax return for the year Select"/>
+            <Dropdown
+  placeholder="Select"
+  value={taxYear}
+  selectedOptions={[taxYear]}
+  onOptionSelect={(_, data) =>
+    setTaxYear(data.optionValue ?? "")
+  }
+>
+  <Option value="2026-27">2026-27</Option>
+  <Option value="2025-26">2025-26</Option>
+  <Option value="2024-25">2024-25</Option>
+</Dropdown>
+          </div>
+
+          <div style={{ flex: 1 }}>
+            <label>Ref. No.</label>
+
+            <Input
+              placeholder=""
+              // disabled
+            />
+          </div>
+        </div>
+
+        {/* Description */}
+
+        <div>
+          <label>Description</label>
+
+          <Input value={taxYear ? `Tax return for the year ${taxYear}` : ""} />
+        </div>
+
+        <hr />
+
+        {/* Import Previous Year */}
+
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
+          <span>Import from previous year?</span>
+
+          <Checkbox />
+        </div>
+
+        {/* Sources Of Income */}
+
+        <div>
+          <div
+            style={{
+              fontWeight: 600,
+              marginBottom: 12,
+            }}
+          >
+            Sources of Income
+          </div>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "1fr 1fr",
+              gap: 12,
+            }}
+          >
+            <Checkbox label="Employment (SA102)" />
+            <Checkbox label="Self Employment (SA103)" />
+            <Checkbox label="Partnership (SA104)" />
+            <Checkbox label="UK Property (SA105)" />
+          </div>
+        </div>
+
+        <span
+          style={{
+            color: "#0f6cbd",
+            fontWeight: 600,
+            cursor: "pointer",
+          }}
+        >
+          More
+        </span>
       </div>
 
       <DialogActions>
@@ -84,11 +164,9 @@ export default function TaxReturnsDashboard() {
           Save
         </Button>
       </DialogActions>
-
     </DialogBody>
   </DialogSurface>
 </Dialog>
-
        
 
         <div className="tax-toolbar-right">
