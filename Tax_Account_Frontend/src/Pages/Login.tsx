@@ -1,6 +1,8 @@
 
 import { useState } from "react";
 import { useFormik } from "formik";
+import { useNavigate } from "react-router-dom";
+
 import { loginUser } from "../Services/AuthService";
 
 import {
@@ -25,9 +27,10 @@ interface LoginValues {
 
 const Login = () => {
 
+    const navigate = useNavigate();
+
     const [showPassword, setShowPassword] = useState(false);
     const [apiError, setApiError] = useState("");
-    const [successMessage, setSuccessMessage] = useState("");
 
     const formik = useFormik<LoginValues>({
 
@@ -60,7 +63,6 @@ const Login = () => {
         onSubmit: async (values, { setSubmitting }) => {
 
             setApiError("");
-            setSuccessMessage("");
 
             try {
 
@@ -68,12 +70,16 @@ const Login = () => {
 
                 console.log("Login successful:", response);
 
-                setSuccessMessage(
-                    response.message || "Login successful!"
-                );
+                // Get user role from API response
+                const role = response.user.role;
 
-                // JWT token handling and navigation
-                // will be added according to API response.
+                // Navigate to Dashboard with role information
+                navigate("/Dashboard", {
+                    state: {
+                        role: role,
+                        user: response.user,
+                    },
+                });
 
             } catch (error) {
 
@@ -119,14 +125,6 @@ const Login = () => {
                     {apiError && (
                         <div className="api-error">
                             {apiError}
-                        </div>
-                    )}
-
-                    {/* API Success Message */}
-
-                    {successMessage && (
-                        <div className="api-success">
-                            {successMessage}
                         </div>
                     )}
 

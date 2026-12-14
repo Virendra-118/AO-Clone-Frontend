@@ -1,4 +1,3 @@
-
 import {
   HomeRegular,
   MailRegular,
@@ -11,30 +10,33 @@ import {
 interface SidebarProps {
   activeItem: string;
   onNavigate: (item: string) => void;
+  role: string;
 }
 
-const Sidebar = ({ activeItem, onNavigate }: SidebarProps) => {
+const Sidebar = ({ activeItem, onNavigate, role }: SidebarProps) => {
+
+  const isAdmin = role === "Admin";
 
   const navigationItems = [
     {
       section: "",
       items: [
-        { label: "Dashboard", icon: <HomeRegular /> },
-        { label: "Emails", icon: <MailRegular /> },
+        { label: "Dashboard", icon: <HomeRegular />, allowed: true },
+        { label: "Emails", icon: <MailRegular />, allowed: true },
       ],
     },
     {
       section: "Operations",
       items: [
-        { label: "Clients", icon: <PeopleRegular /> },
-        { label: "Tasks", icon: <CheckmarkCircleRegular /> },
+        { label: "Clients", icon: <PeopleRegular />, allowed: isAdmin },
+        { label: "Tasks", icon: <CheckmarkCircleRegular />, allowed: isAdmin },
       ],
     },
     {
       section: "Reports",
       items: [
-        { label: "Reports", icon: <DocumentTextRegular /> },
-        { label: "Resources", icon: <BookRegular /> },
+        { label: "Reports", icon: <DocumentTextRegular />, allowed: isAdmin },
+        { label: "Resources", icon: <BookRegular />, allowed: isAdmin },
       ],
     },
   ];
@@ -44,28 +46,39 @@ const Sidebar = ({ activeItem, onNavigate }: SidebarProps) => {
 
       <div className="sidebar-navigation">
 
-        {navigationItems.map((section) => (
-          <div className="sidebar-section" key={section.section || "main"}>
+        {navigationItems.map((section) => {
 
-            {section.section && (
-              <h4 className="sidebar-heading"> {section.section} </h4>
-            )}
+          const visibleItems = section.items.filter(
+            (item) => item.allowed
+          );
 
-            {section.items.map((item) => (
-              <button
-                key={item.label}
-                className={`sidebar-item ${
-                  activeItem === item.label ? "active" : ""
-                }`}
-                onClick={() => onNavigate(item.label)}
-              >
-                <span className="sidebar-icon">{item.icon}</span>
-                <span>{item.label}</span>
-              </button>
-            ))}
+          if (visibleItems.length === 0) return null;
 
-          </div>
-        ))}
+          return (
+            <div className="sidebar-section" key={section.section || "main"}>
+
+              {section.section && (
+                <h4 className="sidebar-heading">
+                  {section.section}
+                </h4>
+              )}
+
+              {visibleItems.map((item) => (
+                <button
+                  key={item.label}
+                  className={`sidebar-item ${
+                    activeItem === item.label ? "active" : ""
+                  }`}
+                  onClick={() => onNavigate(item.label)}
+                >
+                  <span className="sidebar-icon">{item.icon}</span>
+                  <span>{item.label}</span>
+                </button>
+              ))}
+
+            </div>
+          );
+        })}
 
       </div>
 

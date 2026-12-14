@@ -44,29 +44,6 @@ const Navbar = ({ userName, onAppChange }: NavbarProps) => {
             contentBefore={<SearchRegular />} appearance="outline" size="small" />
         </div>
 
-        {/* Application Switcher
-        <div className="navbar-menu-wrapper">
-
-          <button className="navbar-icon-button" onClick={() => {
-              setShowApps(!showApps);
-              setShowProfile(false);
-            }}
-            aria-label="Select application"
-          >
-            <AppsRegular />
-          </button>
-
-          {showApps && (
-            <div className="navbar-dropdown apps-dropdown">
-              <button onClick={() => setShowApps(false)}> Payroll </button>
-              <button onClick={() => setShowApps(false)}> Tax & Account </button>
-              <button onClick={() => setShowApps(false)}> Bookkeeping </button>
-              <button onClick={() => setShowApps(false)}> Audit</button>
-            </div>
-          )}
-
-        </div> */}
-
      <div className="navbar-menu-wrapper">
   <button
     className="navbar-icon-button"
