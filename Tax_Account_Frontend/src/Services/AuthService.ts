@@ -335,3 +335,34 @@ export const saveSA100Field = async (
 
     return data;
 };
+
+// Tax Return Interface
+export interface TaxReturnItem {
+  id: string;
+  clientId: string;
+  yearId: number;
+  refNo: number;
+  description: string;
+  isSA102: boolean;
+  isSA103S: boolean;
+}
+
+// Get All Tax Returns By Client ID
+export const getTaxReturnsByClientId = async (
+  clientId: string
+): Promise<TaxReturnItem[]> => {
+
+  const response = await fetch(
+    `http://localhost:5042/api/${encodeURIComponent(clientId)}/GetReturnsByClientId`
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      `Failed to fetch tax returns. Status: ${response.status}`
+    );
+  }
+
+  const data: TaxReturnItem[] = await response.json();
+
+  return data;
+};

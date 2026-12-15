@@ -62,11 +62,11 @@ const initialValues = {
 
 const Clients = () => {
 
-  const navigate = useNavigate();
+const navigate = useNavigate();
 
-  const handleBusinessClick = (businessId: string) => {
-    navigate(`/dashboard/${businessId}`);
-  };
+const handleBusinessClick = (businessId: string) => {
+  navigate(`/Dashboard/TaxandAccount/${businessId}`);
+};
   // Active Tab
 
   const [activeTab, setActiveTab] =
@@ -171,12 +171,6 @@ const Clients = () => {
     setIsBusinessDrawerOpen(true);
   };
 
-  //   const handleBusinessClick = (businessId: string) => {
-  //   navigate(`/dashboard/${businessId}`);
-  // };
-
-  // Close Business Drawer
-
   const handleCloseDrawer = () => {
     formik.resetForm();
     setIsContactSectionOpen(false);
@@ -244,7 +238,7 @@ const Clients = () => {
       <div className="clients-header">
 
         <div>
-          <h2>Tax & Accounts</h2>
+          <h2>Businesses And Contacts</h2>
           <p>Manage your businesses and contacts.</p>
         </div>
 

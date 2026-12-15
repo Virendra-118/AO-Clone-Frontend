@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useFormik, useField, FormikProvider } from "formik";
 import type { FocusEvent } from "react";
 
@@ -22,11 +22,9 @@ const useStyles = makeStyles({
         flexDirection: "column",
         gap: "16px",
     },
-
     card: {
         padding: "16px",
     },
-
     row: {
         display: "grid",
         gridTemplateColumns: "1fr 100px 200px",
@@ -34,7 +32,6 @@ const useStyles = makeStyles({
         alignItems: "center",
         marginBottom: "12px",
     },
-
     headerRow: {
         display: "grid",
         gridTemplateColumns: "1fr 100px 200px",
@@ -42,7 +39,6 @@ const useStyles = makeStyles({
         fontWeight: "600",
         marginBottom: "16px",
     },
-
     status: {
         fontSize: "12px",
         marginTop: "4px",
@@ -65,96 +61,51 @@ interface FormValues {
 
 interface SA100ListInputProps {
     items: SA100InputItem[];
-    saveField: (
-        fieldName: string,
-        value: number
-    ) => Promise<void>;
+    saveField: (fieldName: string, value: number) => Promise<void>;
 }
 
 const savingsFields: SA100InputItem[] = [
-    {
-        description: "UK Bank Interest (Already Taxed)",
-        box: "1",
-        fieldName: "ukTaxedInterest",
-    },
-    {
-        description: "UK Bank Interest (Untaxed)",
-        box: "2",
-        fieldName: "ukUntaxedInterest",
-    },
-    {
-        description: "Foreign Interest",
-        box: "3",
-        fieldName: "foreignInterest",
-    },
+    { description: "UK Bank Interest (Already Taxed)", box: "1", fieldName: "ukTaxedInterest" },
+    { description: "UK Bank Interest (Untaxed)", box: "2", fieldName: "ukUntaxedInterest" },
+    { description: "Foreign Interest", box: "3", fieldName: "foreignInterest" },
 ];
 
 const dividendFields: SA100InputItem[] = [
-    {
-        description: "Dividends",
-        box: "4",
-        fieldName: "dividendIncome",
-    },
+    { description: "Dividends", box: "4", fieldName: "dividendIncome" },
 ];
 
 const pensionFields: SA100InputItem[] = [
-    {
-        description: "State Pension",
-        box: "5",
-        fieldName: "statePension",
-    },
+    { description: "State Pension", box: "5", fieldName: "statePension" },
 ];
 
-// Reusable component for displaying input rows.
-const SA100ListInput = ({
-    items,
-    saveField,
-}: SA100ListInputProps) => {
-    return (
-        <>
-            {items.map((item) => (
-                <SA100InputRow
-                    key={item.fieldName}
-                    item={item}
-                    saveField={saveField}
-                />
-            ))}
-        </>
-    );
-};
+const SA100ListInput = ({ items, saveField }: SA100ListInputProps) => (
+    <>
+        {items.map((item) => (
+            <SA100InputRow
+                key={item.fieldName}
+                item={item}
+                saveField={saveField}
+            />
+        ))}
+    </>
+);
 
 interface SA100InputRowProps {
     item: SA100InputItem;
-    saveField: (
-        fieldName: string,
-        value: number
-    ) => Promise<void>;
+    saveField: (fieldName: string, value: number) => Promise<void>;
 }
 
-// Individual input row.
-const SA100InputRow = ({
-    item,
-    saveField,
-}: SA100InputRowProps) => {
+const SA100InputRow = ({ item, saveField }: SA100InputRowProps) => {
     const styles = useStyles();
-
-    const [field, meta, helpers] = useField<string>(
-        item.fieldName
-    );
-
+    const [field, meta, helpers] = useField<string>(item.fieldName);
     const [status, setStatus] = useState("");
 
-    const handleBlur = async (
-        event: FocusEvent<HTMLInputElement>
-    ) => {
-        // Notify Formik that the field has been touched.
+    const handleBlur = async (event: FocusEvent<HTMLInputElement>) => {
         field.onBlur(event);
 
         const value = field.value.trim();
 
-        if (value === "") {
-            return;
-        }
+        if (value === "") return;
 
         const amount = Number(value);
 
@@ -177,7 +128,6 @@ const SA100InputRow = ({
     return (
         <div className={styles.row}>
             <Text>{item.description}</Text>
-
             <Text>{item.box}</Text>
 
             <div>
@@ -186,7 +136,7 @@ const SA100InputRow = ({
                     type="number"
                     min={0}
                     step="0.01"
-                    value={field.value}
+                    value={field.value ?? ""}
                     onChange={(_, data) => {
                         helpers.setValue(data.value);
                         setStatus("");
@@ -195,16 +145,10 @@ const SA100InputRow = ({
                     style={{ width: "100%" }}
                 />
 
-                {status && (
-                    <Text className={styles.status}>
-                        {status}
-                    </Text>
-                )}
+                {status && <Text className={styles.status}>{status}</Text>}
 
                 {meta.touched && meta.error && (
-                    <Text className={styles.status}>
-                        {meta.error}
-                    </Text>
+                    <Text className={styles.status}>{meta.error}</Text>
                 )}
             </div>
         </div>
@@ -230,22 +174,59 @@ const InterestDividendStatePension = ({
             dividendIncome: "",
             statePension: "",
         },
-
         onSubmit: () => {},
     });
 
-const saveField = async (
-    fieldName: string,
-    value: number
-) => {
-    await saveSA100Field(
-        clientId,
-        returnId,
-        "income",
-        fieldName,
-        value
-    );
-};
+    // Load previously saved data from MongoDB.
+    useEffect(() => {
+        const loadIncomeData = async () => {
+            try {
+                const response = await fetch(
+                    `http://localhost:5042/api/${clientId}/GetMainFormData/${returnId}`
+                );
+
+                if (!response.ok) {
+                    throw new Error("Unable to load saved income data");
+                }
+
+                const result = await response.json();
+
+                const sa100 = result.data?.sa100 ??
+                    result.data?.SA100 ??
+                    result.data;
+
+                const income = sa100?.income ?? sa100?.Income;
+
+                console.log("Loaded SA100 income:", income);
+
+                if (!income) return;
+
+                formik.setValues({
+                    ukTaxedInterest: String(income.box1 ?? income.Box1 ?? ""),
+                    ukUntaxedInterest: String(income.box_1 ?? income.Box_1 ?? ""),
+                    foreignInterest: String(income.box3 ?? income.Box3 ?? ""),
+                    dividendIncome: String(income.box4 ?? income.Box4 ?? ""),
+                    statePension: String(income.box4_1 ?? income.Box4_1 ?? ""),
+                }, false);
+
+            } catch (error) {
+                console.error("Income data loading error:", error);
+            }
+        };
+
+        loadIncomeData();
+    }, [clientId, returnId]);
+
+    // Save updated amount to MongoDB.
+    const saveField = async (fieldName: string, value: number) => {
+        await saveSA100Field(
+            clientId,
+            returnId,
+            "income",
+            fieldName,
+            value
+        );
+    };
 
     return (
         <FormikProvider value={formik}>
@@ -257,18 +238,13 @@ const saveField = async (
                             <AccordionHeader>
                                 Savings Interest Income
                             </AccordionHeader>
-
                             <AccordionPanel>
                                 <div className={styles.headerRow}>
                                     <Text>Description</Text>
                                     <Text>Box</Text>
                                     <Text>Amount</Text>
                                 </div>
-
-                                <SA100ListInput
-                                    items={savingsFields}
-                                    saveField={saveField}
-                                />
+                                <SA100ListInput items={savingsFields} saveField={saveField} />
                             </AccordionPanel>
                         </AccordionItem>
 
@@ -276,18 +252,13 @@ const saveField = async (
                             <AccordionHeader>
                                 Dividends Income
                             </AccordionHeader>
-
                             <AccordionPanel>
                                 <div className={styles.headerRow}>
                                     <Text>Description</Text>
                                     <Text>Box</Text>
                                     <Text>Amount</Text>
                                 </div>
-
-                                <SA100ListInput
-                                    items={dividendFields}
-                                    saveField={saveField}
-                                />
+                                <SA100ListInput items={dividendFields} saveField={saveField} />
                             </AccordionPanel>
                         </AccordionItem>
 
@@ -295,18 +266,13 @@ const saveField = async (
                             <AccordionHeader>
                                 State Pensions and Benefits
                             </AccordionHeader>
-
                             <AccordionPanel>
                                 <div className={styles.headerRow}>
                                     <Text>Description</Text>
                                     <Text>Box</Text>
                                     <Text>Amount</Text>
                                 </div>
-
-                                <SA100ListInput
-                                    items={pensionFields}
-                                    saveField={saveField}
-                                />
+                                <SA100ListInput items={pensionFields} saveField={saveField} />
                             </AccordionPanel>
                         </AccordionItem>
 

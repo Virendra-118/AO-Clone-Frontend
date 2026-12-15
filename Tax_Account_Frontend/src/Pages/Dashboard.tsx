@@ -1,6 +1,8 @@
-
-import { useState } from "react";
-import { useParams } from "react-router-dom";
+import {
+  useLocation,
+  useNavigate,
+  useParams,
+} from "react-router-dom";
 
 import TaxReturnsDashboard from "../Components/Dashboard/TaxReturnsDashboard";
 import Navbar from "../Components/Dashboard/Navbar";
@@ -12,13 +14,31 @@ import { getLoggedInUser } from "../Services/AuthService";
 import "../styles/Dashboard.css";
 
 const Dashboard = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
 
-  const [activeItem, setActiveItem] = useState("Dashboard");
-  const [activeApp, setActiveApp] = useState("Dashboard");
+  const { businessId } = useParams<{
+    businessId: string;
+  }>();
 
-  const { businessId } = useParams();
+  // ================= ROUTE CHECKING =================
 
-  // Get logged-in user details
+  const currentPath = location.pathname.toLowerCase();
+
+  const isTaxAccountPage =
+    currentPath === "/dashboard/taxandaccount";
+
+  const isBusinessClientsPage =
+    currentPath === "/dashboard/businessclients";
+
+  // Prevent static route names from being treated as Business IDs
+  const selectedBusinessId =
+    isTaxAccountPage || isBusinessClientsPage
+      ? undefined
+      : businessId;
+
+  // ================= LOGGED-IN USER =================
+
   const user = getLoggedInUser();
 
   const userName = user?.fullName || "User";
@@ -26,40 +46,80 @@ const Dashboard = () => {
 
   const isAdmin = role === "Admin";
 
+  // ================= SIDEBAR ACTIVE ITEM =================
+
+  const activeItem = isBusinessClientsPage
+    ? "Clients"
+    : "Dashboard";
+
+  // ================= NAVBAR NAVIGATION =================
+
+  const handleAppChange = (app: string) => {
+    if (
+      app === "Tax & Account" ||
+      app === "Tax & Accounts"
+    ) {
+      navigate("/Dashboard/TaxandAccount");
+    } else if (app === "Dashboard") {
+      navigate("/Dashboard");
+    }
+  };
+
+  // ================= SIDEBAR NAVIGATION =================
+
+  const handleSidebarNavigate = (item: string) => {
+    if (item === "Dashboard") {
+      navigate("/Dashboard");
+    } else if (item === "Clients") {
+      navigate("/Dashboard/BusinessClients");
+    }
+  };
+
+  // ================= MAIN COMPONENT =================
+
   return (
     <div className="dashboard-layout">
 
+      {/* NAVBAR */}
+
       <Navbar
         userName={userName}
-        onAppChange={setActiveApp}
+        onAppChange={handleAppChange}
       />
 
       <div className="dashboard-body">
 
+        {/* SIDEBAR */}
+
         <Sidebar
           activeItem={activeItem}
-          onNavigate={setActiveItem}
+          onNavigate={handleSidebarNavigate}
           role={role}
         />
 
+        {/* MAIN CONTENT */}
+
         <main className="dashboard-content">
 
-          {businessId ? (
+          {selectedBusinessId ? (
 
             <TaxReturnsDashboard />
 
-          ) : isAdmin && (
-            activeApp === "Tax & Account" ||
-            activeItem === "Clients"
-          ) ? (
+          ) : isAdmin &&
+            (isTaxAccountPage || isBusinessClientsPage) ? (
 
             <Clients />
 
           ) : (
 
             <>
-              <div className="breadcrumb">Home</div>
-              <h2>Welcome, {userName}</h2>
+              <div className="breadcrumb">
+                Home
+              </div>
+
+              <h2>
+                Welcome, {userName}
+              </h2>
             </>
 
           )}
