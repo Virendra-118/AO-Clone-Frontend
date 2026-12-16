@@ -137,10 +137,13 @@ export const Business = async (values: BusinessValues) => {
   return data;
 };
 
-// Get Businesses API
-export const getBusinesses = async () => {
+// Get Businesses API with Pagination
+export const getBusinesses = async (
+  pageNumber: number = 1,
+  pageSize: number = 10
+) => {
   const response = await fetch(
-    "http://localhost:5042/api/ClientControllers/all"
+    `http://localhost:5042/api/ClientControllers/all?pageNumber=${pageNumber}&pageSize=${pageSize}`
   );
 
   if (!response.ok) {

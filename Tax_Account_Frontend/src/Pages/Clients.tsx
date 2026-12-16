@@ -1,7 +1,7 @@
-
 import { useState, useEffect } from "react";
 import { useFormik } from "formik";
 import { useNavigate } from "react-router-dom";
+
 import {
   Business as addBusiness,
   getBusinesses,
@@ -37,14 +37,21 @@ interface Business {
   businessName: string;
   businessType: string;
   contactPerson: string;
-  firstName: string;
-  lastName: string;
-  phoneNumber: string;
-  contactEmail: string;
+  contactNumber: string;
+  email: string;
   notes: string;
   status?: string;
-  createdAt?: string;
-  updatedAt?: string;
+  clientReference: string;
+}
+
+// Pagination Response Type
+
+interface PaginatedResponse {
+  data: Business[];
+  pageNumber: number;
+  pageSize: number;
+  totalRecords: number;
+  totalPages: number;
 }
 
 // Initial Form Values
@@ -53,20 +60,18 @@ const initialValues = {
   businessName: "",
   businessType: "",
   contactPerson: "",
-  firstName: "",
-  lastName: "",
-  phoneNumber: "",
-  contactEmail: "",
+  contactNumber: "",
+  email: "",
   notes: "",
 };
 
 const Clients = () => {
+  const navigate = useNavigate();
 
-const navigate = useNavigate();
+  const handleBusinessClick = (businessId: string) => {
+    navigate(`/Dashboard/TaxandAccount/${businessId}`);
+  };
 
-const handleBusinessClick = (businessId: string) => {
-  navigate(`/Dashboard/TaxandAccount/${businessId}`);
-};
   // Active Tab
 
   const [activeTab, setActiveTab] =
@@ -87,6 +92,22 @@ const handleBusinessClick = (businessId: string) => {
   const [businesses, setBusinesses] =
     useState<Business[]>([]);
 
+  // Pagination States
+
+  const [pageNumber, setPageNumber] = useState(1);
+
+  const [pageSize, setPageSize] = useState(5);
+
+  const [totalRecords, setTotalRecords] = useState(0);
+
+  const [totalPages, setTotalPages] = useState(0);
+
+  const [isLoading, setIsLoading] = useState(false);
+
+  const [fetchError, setFetchError] = useState("");
+
+  const [refreshKey, setRefreshKey] = useState(0);
+
   // Search and Filter States
 
   const [searchTerm, setSearchTerm] = useState("");
@@ -97,99 +118,111 @@ const handleBusinessClick = (businessId: string) => {
   const [businessTypeFilter, setBusinessTypeFilter] =
     useState("All Types");
 
-  // Fetch Businesses
+  // Fetch Businesses With Pagination
 
   useEffect(() => {
+    let cancelled = false;
 
     const fetchBusinesses = async () => {
-
       try {
+        setIsLoading(true);
+        setFetchError("");
 
-        const data = await getBusinesses();
+        const response: PaginatedResponse =
+          await getBusinesses(pageNumber, pageSize);
 
-        setBusinesses(data);
+        if (cancelled) return;
 
+        setBusinesses(response.data);
+
+        setTotalRecords(response.totalRecords);
+
+        setTotalPages(response.totalPages);
       } catch (error) {
+        if (cancelled) return;
 
-        console.error("Error fetching businesses:", error);
+        console.error(
+          "Error fetching businesses:",
+          error
+        );
 
+        setFetchError("Failed to load businesses.");
+
+        setBusinesses([]);
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
       }
-
     };
 
     fetchBusinesses();
 
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [pageNumber, pageSize, refreshKey]);
 
   // Formik
 
   const formik = useFormik({
-    initialValues,
+  initialValues,
 
-    onSubmit: async (values, { resetForm }) => {
+  onSubmit: async (values, { resetForm }) => {
+    try {
+      await addBusiness(values);
 
-      try {
+      setPageNumber(1);
+      setRefreshKey(previous => previous + 1);
 
-        const response = await addBusiness(values);
+      resetForm();
 
-        const newBusiness: Business = {
-          id: response.clientId,
-          ...values,
-          status: "Active",
-        };
+      setIsContactSectionOpen(false);
+      setIsBusinessDrawerOpen(false);
+    } catch (error) {
+      console.error("Business registration error:", error);
 
-        setBusinesses(previous => [
-          ...previous,
-          newBusiness,
-        ]);
-
-        resetForm();
-
-        setIsContactSectionOpen(false);
-        setIsBusinessDrawerOpen(false);
-
-      } catch (error) {
-
-        console.error("Business registration error:", error);
-
-        alert(
-          error instanceof Error
-            ? error.message
-            : "Something went wrong."
-        );
-
-      }
-
-    },
-  });
-
+      alert(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong."
+      );
+    }
+  },
+});
   // Open Business Drawer
 
   const handleOpenDrawer = () => {
     formik.resetForm();
+
     setIsContactSectionOpen(false);
+
     setIsBusinessDrawerOpen(true);
   };
 
   const handleCloseDrawer = () => {
     formik.resetForm();
+
     setIsContactSectionOpen(false);
+
     setIsBusinessDrawerOpen(false);
   };
 
   // Get Contacts From Business Records
 
-  const contacts = businesses.filter(business =>
-    (business.firstName ?? "").trim() ||
-    (business.lastName ?? "").trim() ||
-    (business.phoneNumber ?? "").trim() ||
-    (business.contactEmail ?? "").trim()
+  const contacts = businesses.filter(
+    business =>
+      // (business.firstName ?? "").trim() ||
+      // (business.lastName ?? "").trim() ||
+      (business.contactNumber ?? "").trim() ||
+      (business.email ?? "").trim()
   );
 
   // Get Unique Business Types
 
   const businessTypes = [
     "All Types",
+
     ...new Set(
       businesses
         .map(business => business.businessType)
@@ -199,46 +232,88 @@ const handleBusinessClick = (businessId: string) => {
 
   // Filter Businesses
 
-  const filteredBusinesses = businesses.filter(business => {
+  const filteredBusinesses = businesses.filter(
+    business => {
+      const search = searchTerm.toLowerCase().trim();
 
-    const search = searchTerm.toLowerCase().trim();
+      const matchesSearch =
+        (business.businessName ?? "")
+          .toLowerCase()
+          .includes(search) ||
+        (business.businessType ?? "")
+          .toLowerCase()
+          .includes(search) ||
+        (business.contactPerson ?? "")
+          .toLowerCase()
+          .includes(search) ||
+        (business.email ?? "")
+          .toLowerCase()
+          .includes(search);
 
-    const matchesSearch =
-      (business.businessName ?? "").toLowerCase().includes(search) ||
-      (business.businessType ?? "").toLowerCase().includes(search) ||
-      (business.contactPerson ?? "").toLowerCase().includes(search) ||
-      (business.contactEmail ?? "").toLowerCase().includes(search);
+      // Records without status are treated as Active
 
-    // Records without status are temporarily treated as Active.
+      const currentStatus =
+        business.status ?? "Active";
 
-    const currentStatus = business.status ?? "Active";
+      const matchesStatus =
+        statusFilter === "All Status" ||
+        currentStatus === statusFilter;
 
-    const matchesStatus =
-      statusFilter === "All Status" ||
-      currentStatus === statusFilter;
+      const matchesBusinessType =
+        businessTypeFilter === "All Types" ||
+        business.businessType === businessTypeFilter;
 
-    const matchesBusinessType =
-      businessTypeFilter === "All Types" ||
-      business.businessType === businessTypeFilter;
+      return (
+        matchesSearch &&
+        matchesStatus &&
+        matchesBusinessType
+      );
+    }
+  );
 
-    return (
-      matchesSearch &&
-      matchesStatus &&
-      matchesBusinessType
-    );
+  console.log(filteredBusinesses);
 
-  });
+  // Pagination Handlers
+
+  const handlePreviousPage = () => {
+    if (pageNumber > 1) {
+      setPageNumber(previous => previous - 1);
+    }
+  };
+
+  const handleNextPage = () => {
+    if (pageNumber < totalPages) {
+      setPageNumber(previous => previous + 1);
+    }
+  };
+
+  const handlePageChange = (page: number) => {
+    if (page >= 1 && page <= totalPages) {
+      setPageNumber(page);
+    }
+  };
+
+  // Pagination Information
+
+  const startRecord =
+    totalRecords === 0
+      ? 0
+      : (pageNumber - 1) * pageSize + 1;
+
+  const endRecord = Math.min(
+    pageNumber * pageSize,
+    totalRecords
+  );
 
   return (
-
     <div className="clients-page">
 
       {/* Page Header */}
 
       <div className="clients-header">
-
         <div>
           <h2>Businesses And Contacts</h2>
+
           <p>Manage your businesses and contacts.</p>
         </div>
 
@@ -267,7 +342,6 @@ const handleBusinessClick = (businessId: string) => {
           )}
 
         </div>
-
       </div>
 
       {/* Tabs */}
@@ -283,9 +357,11 @@ const handleBusinessClick = (businessId: string) => {
         ).map(tab => (
 
           <button
+            type="button"
             key={tab}
-            className={`clients-tab ${activeTab === tab ? "active" : ""
-              }`}
+            className={`clients-tab ${
+              activeTab === tab ? "active" : ""
+            }`}
             onClick={() => setActiveTab(tab)}
           >
             {tab}
@@ -307,13 +383,11 @@ const handleBusinessClick = (businessId: string) => {
 
           <div className="business-toolbar">
 
-            {/* Left Side - Reserved for Future Content */}
-
             <div className="business-toolbar-left">
               {/* Add future content here */}
             </div>
 
-            {/* Right Side - Search and Filters */}
+            {/* Search and Filters */}
 
             <div className="business-filters">
 
@@ -382,84 +456,255 @@ const handleBusinessClick = (businessId: string) => {
               </Dropdown>
 
             </div>
-
           </div>
+
+          {/* Loading */}
+
+          {isLoading && (
+            <p className="empty-message">
+              Loading businesses...
+            </p>
+          )}
+
+          {/* Error */}
+
+          {fetchError && (
+            <p className="empty-message" role="alert">
+              {fetchError}
+            </p>
+          )}
 
           {/* Business Table */}
 
-          {filteredBusinesses.length === 0 ? (
+          {!isLoading && !fetchError && (
 
-            <p className="empty-message">
-              No businesses found.
-            </p>
+            filteredBusinesses.length === 0 ? (
 
-          ) : (
+              <p className="empty-message">
+                No businesses found.
+              </p>
 
-            <div className="business-table-wrapper">
+            ) : (
 
-              <table className="business-table">
+              <div className="business-table-wrapper">
 
-                <thead>
-                  <tr>
-                    <th>Client Id</th>
-                    <th>Business Name</th>
-                    <th>Business Type</th>
-                    <th>Contact Person</th>
-                    <th>First Name</th>
-                    <th>Last Name</th>
-                    <th>Phone Number</th>
-                    <th>Email</th>
-                    <th>Status</th>
-                    <th>Notes</th>
-                  </tr>
-                </thead>
+                <table className="business-table">
 
-                <tbody>
-                  {filteredBusinesses.map(business => (
-                    <tr key={business.id}>
-
-                      <td>{business.id}</td>
-
-                      <td>
-                        <span
-                          onClick={() => handleBusinessClick(business.id)}
-                          style={{
-                            color: "#0f6cbd",
-                            cursor: "pointer",
-                            textDecoration: "underline",
-                          }}
-                        >
-                          {business.businessName}
-                        </span>
-                      </td>
-
-                      <td>{business.businessType}</td>
-
-                      <td>{business.contactPerson || "-"}</td>
-
-                      <td>{business.firstName || "-"}</td>
-
-                      <td>{business.lastName || "-"}</td>
-
-                      <td>{business.phoneNumber || "-"}</td>
-
-                      <td>{business.contactEmail || "-"}</td>
-
-                      <td>
-                        <span
-                          className={`business-status ${(business.status ?? "Active").toLowerCase()
-                            }`}
-                        >
-                          {business.status ?? "Active"}
-                        </span>
-                      </td>
-
-                      <td>{business.notes || "-"}</td>
-
+                  <thead>
+                    <tr>
+                      <th>Client Id</th>
+                      <th>Business Name</th>
+                      <th>Business Type</th>
+                      <th>Contact Person</th>
+                      {/* <th>First Name</th>
+                      <th>Last Name</th> */}
+                      <th>Phone Number</th>
+                      <th>Email</th>
+                      <th>Status</th>
+                      <th>Notes</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+
+                  <tbody>
+
+                    {filteredBusinesses.map(business => (
+
+                      <tr key={business.id}>
+
+                       <td>{business.clientReference || "-"}</td>
+
+                        <td>
+                          <span
+                            onClick={() =>
+                              handleBusinessClick(
+                                business.id
+                              )
+                            }
+                            style={{
+                              color: "#0f6cbd",
+                              cursor: "pointer",
+                              textDecoration: "underline",
+                            }}
+                          >
+                            {business.businessName}
+                          </span>
+                        </td>
+
+                        <td>{business.businessType}</td>
+
+                        <td>
+                          {business.contactPerson || "-"}
+                        </td>
+
+                        {/* <td>
+                          {business.firstName || "-"}
+                        </td>
+
+                        <td>
+                          {business.lastName || "-"}
+                        </td> */}
+
+                        <td>
+                          {business.contactNumber || "-"}
+                        </td>
+
+                        <td>
+                          {business.email || "-"}
+                        </td>
+
+                        <td>
+                          <span
+                            className={`business-status ${
+                              (
+                                business.status ?? "Active"
+                              ).toLowerCase()
+                            }`}
+                          >
+                            {business.status ?? "Active"}
+                          </span>
+                        </td>
+
+                        <td>
+                          {business.notes || "-"}
+                        </td>
+
+                      </tr>
+
+                    ))}
+
+                  </tbody>
+
+                </table>
+
+              </div>
+
+            )
+
+          )}
+
+          {/* Pagination */}
+
+          {!isLoading &&
+            !fetchError &&
+            totalPages > 0 && (
+
+            <div
+              className="business-pagination"
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginTop: "20px",
+                gap: "15px",
+                flexWrap: "wrap",
+              }}
+            >
+
+              {/* Pagination Information */}
+
+              <div
+                className="pagination-info"
+                style={{
+                  fontSize: "14px",
+                  color: "#666",
+                }}
+              >
+                Showing {startRecord} - {endRecord} of{" "}
+                {totalRecords} businesses
+              </div>
+
+              {/* Pagination Buttons */}
+
+              <div
+                className="pagination-buttons"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  flexWrap: "wrap",
+                }}
+              >
+
+                {/* Previous */}
+
+                <Button
+                  appearance="secondary"
+                  disabled={pageNumber === 1}
+                  onClick={handlePreviousPage}
+                >
+                  Previous
+                </Button>
+
+                {/* Page Numbers */}
+
+                {Array.from(
+                  { length: totalPages },
+                  (_, index) => index + 1
+                ).map(page => (
+
+                  <Button
+                    key={page}
+                    appearance={
+                      pageNumber === page
+                        ? "primary"
+                        : "secondary"
+                    }
+                    onClick={() =>
+                      handlePageChange(page)
+                    }
+                  >
+                    {page}
+                  </Button>
+
+                ))}
+
+                {/* Next */}
+
+                <Button
+                  appearance="secondary"
+                  disabled={
+                    pageNumber >= totalPages
+                  }
+                  onClick={handleNextPage}
+                >
+                  Next
+                </Button>
+
+              </div>
+
+              {/* Page Size */}
+
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                }}
+              >
+
+                <span>Rows per page:</span>
+
+                <select
+                  value={pageSize}
+                  onChange={event => {
+                    setPageSize(
+                      Number(event.target.value)
+                    );
+
+                    setPageNumber(1);
+                  }}
+                  style={{
+                    padding: "6px",
+                    borderRadius: "4px",
+                    border: "1px solid #ccc",
+                  }}
+                >
+                  <option value={5}>5</option>
+                  <option value={10}>10</option>
+                  <option value={20}>20</option>
+                </select>
+
+              </div>
 
             </div>
 
@@ -471,75 +716,99 @@ const handleBusinessClick = (businessId: string) => {
 
       {/* Contacts Tab */}
 
-      {activeTab === "Contacts" && (
+{/* ================= CONTACTS TAB ================= */}
 
-        <div className="clients-list">
+{activeTab === "Contacts" && (
+  <div className="clients-list">
 
-          <h3>Contacts</h3>
+    <h3>Contacts</h3>
 
-          {contacts.length === 0 ? (
+    {contacts.length === 0 ? (
+      <p className="empty-message">
+        No contacts available yet.
+      </p>
+    ) : (
+      <div className="business-table-wrapper">
 
-            <p className="empty-message">
-              No contacts available yet.
-            </p>
+        <table className="business-table">
 
-          ) : (
+          <thead>
+            <tr>
+              <th>Contact Name</th>
+              <th>Contact Person</th>
+              <th>Phone Number</th>
+              <th>Email</th>
+              <th>Notes</th>
+              <th>Associated Business</th>
+            </tr>
+          </thead>
 
-            <div className="business-table-wrapper">
+          <tbody>
+            {contacts.map((business) => (
+              <tr key={business.id}>
 
-              <table className="business-table">
+                {/* CONTACT NAME */}
 
-                <thead>
-                  <tr>
-                    <th>Contact Name</th>
-                    <th>Contact Person</th>
-                    <th>Phone Number</th>
-                    <th>Email</th>
-                    <th>Notes</th>
-                    <th>Associated Business</th>
-                  </tr>
-                </thead>
+                {/* <td>
+                  {[
+                    business.firstName,
+                    business.lastName,
+                  ]
+                    .filter(Boolean)
+                    .join(" ") || "-"}
+                </td> */}
 
-                <tbody>
+                {/* CONTACT PERSON */}
 
-                  {contacts.map(business => (
+                <td>
+                  {business.contactPerson || "-"}
+                </td>
 
-                    <tr key={business.id}>
+                {/* PHONE NUMBER */}
 
-                      <td>
-                        {business.firstName} {business.lastName}
-                      </td>
+                <td>
+                  {business.contactNumber || "-"}
+                </td>
 
-                      <td>{business.contactPerson || "-"}</td>
+                {/* EMAIL */}
 
-                      <td>{business.phoneNumber || "-"}</td>
+                <td>
+                  {business.email || "-"}
+                </td>
 
-                      <td>{business.contactEmail || "-"}</td>
+                {/* NOTES */}
 
-                      <td>{business.notes || "-"}</td>
+                <td>
+                  {business.notes || "-"}
+                </td>
 
-                      <td>
-                        <span className="business-name-link" onClick={() => handleBusinessClick(business.id)}>
+                {/* ASSOCIATED BUSINESS */}
 
-                        </span>
-                      </td>
+                <td>
+                  <span
+                    className="business-name-link"
+                    onClick={() =>
+                      handleBusinessClick(business.id)
+                    }
+                    style={{
+                      cursor: "pointer",
+                    }}
+                  >
+                    {business.businessName || "-"}
+                  </span>
+                </td>
 
-                    </tr>
+              </tr>
+            ))}
+          </tbody>
 
-                  ))}
+        </table>
 
-                </tbody>
+      </div>
+    )}
 
-              </table>
-
-            </div>
-
-          )}
-
-        </div>
-
-      )}
-
+  </div>
+)}
       {/* Users Management Tab */}
 
       {activeTab === "Users Management" && (
@@ -566,11 +835,9 @@ const handleBusinessClick = (businessId: string) => {
         size="medium"
         open={isBusinessDrawerOpen}
         onOpenChange={(_, data) => {
-
           if (!data.open) {
             handleCloseDrawer();
           }
-
         }}
       >
 
@@ -601,18 +868,34 @@ const handleBusinessClick = (businessId: string) => {
 
             <h3>Business Details</h3>
 
-            <Field label="Business Type" required>
+           <Field label="Business Type" required>
+  <Dropdown
+    placeholder="Select Business Type"
+    value={formik.values.businessType}
+    selectedOptions={
+      formik.values.businessType
+        ? [formik.values.businessType]
+        : []
+    }
+    onOptionSelect={(_, data) => {
+      formik.setFieldValue(
+        "businessType",
+        data.optionValue ?? ""
+      );
+    }}
+  >
+    <Option value="Limited">Limited</Option>
+    <Option value="LLP">LLP</Option>
+    <Option value="Individual">Individual</Option>
+    <Option value="Partnership">Partnership</Option>
+    <Option value="Trust">Trust</Option>
+  </Dropdown>
+</Field>
 
-              <Input
-                name="businessType"
-                placeholder="Enter business type"
-                value={formik.values.businessType}
-                onChange={formik.handleChange}
-              />
-
-            </Field>
-
-            <Field label="Business Name or Number" required>
+            <Field
+              label="Business Name or Number"
+              required
+            >
 
               <Input
                 name="businessName"
@@ -634,7 +917,7 @@ const handleBusinessClick = (businessId: string) => {
 
             </Field>
 
-            {/* Collapsible Contact Details Section */}
+            {/* Contact Details */}
 
             <div className="contact-section">
 
@@ -642,7 +925,9 @@ const handleBusinessClick = (businessId: string) => {
                 type="button"
                 className="contact-section-header"
                 onClick={() =>
-                  setIsContactSectionOpen(previous => !previous)
+                  setIsContactSectionOpen(
+                    previous => !previous
+                  )
                 }
                 aria-expanded={isContactSectionOpen}
               >
@@ -659,11 +944,9 @@ const handleBusinessClick = (businessId: string) => {
 
                 <div className="contact-section-body">
 
-                  {/* First Name and Last Name */}
-
                   <div className="form-row">
 
-                    <Field label="First Name">
+                    {/* <Field label="First Name">
 
                       <Input
                         name="firstName"
@@ -683,11 +966,9 @@ const handleBusinessClick = (businessId: string) => {
                         onChange={formik.handleChange}
                       />
 
-                    </Field>
+                    </Field> */}
 
                   </div>
-
-                  {/* Phone Number */}
 
                   <Field label="Phone Number">
 
@@ -695,13 +976,11 @@ const handleBusinessClick = (businessId: string) => {
                       name="phoneNumber"
                       type="tel"
                       placeholder="Enter phone number"
-                      value={formik.values.phoneNumber}
+                      value={formik.values.contactNumber}
                       onChange={formik.handleChange}
                     />
 
                   </Field>
-
-                  {/* Contact Email */}
 
                   <Field label="Contact Email">
 
@@ -709,13 +988,11 @@ const handleBusinessClick = (businessId: string) => {
                       name="contactEmail"
                       type="email"
                       placeholder="Enter email address"
-                      value={formik.values.contactEmail}
+                      value={formik.values.email}
                       onChange={formik.handleChange}
                     />
 
                   </Field>
-
-                  {/* Notes */}
 
                   <Field label="Notes">
 
@@ -766,9 +1043,7 @@ const handleBusinessClick = (businessId: string) => {
       </Drawer>
 
     </div>
-
   );
-
 };
 
 export default Clients;

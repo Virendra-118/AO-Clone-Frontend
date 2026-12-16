@@ -399,12 +399,9 @@ export default function TaxReturnsDashboard() {
         return;
       }
 
-      navigate("/SA100", {
-        state: {
-          returnId,
-          businessId,
-        },
-      });
+    navigate(
+  `/Dashboard/TaxandAccount/${encodeURIComponent(businessId)}/return/${encodeURIComponent(String(returnId))}/sa100`
+);
     } catch (err) {
       setError(
         err instanceof Error
@@ -429,22 +426,19 @@ export default function TaxReturnsDashboard() {
   // ================= EDIT TAX RETURN =================
 
   const handleEdit = (item: TaxReturnItem) => {
-    const returnId = item.id;
+  const returnId = item.id;
 
-    if (!returnId || !businessId) {
-      setListError(
-        "Return ID or Business ID is missing."
-      );
-      return;
-    }
+  if (!returnId || !businessId) {
+    setListError(
+      "Return ID or Business ID is missing."
+    );
+    return;
+  }
 
-    navigate("/SA100", {
-      state: {
-        returnId,
-        businessId,
-      },
-    });
-  };
+  navigate(
+    `/Dashboard/TaxandAccount/${encodeURIComponent(businessId)}/return/${encodeURIComponent(String(returnId))}/sa100`
+  );
+};
 
   // ================= OPEN TAXPAYER EDIT =================
 

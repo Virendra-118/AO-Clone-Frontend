@@ -17,7 +17,7 @@ import Registration from "./Pages/Registration";
 import SA100MainForm from "./Pages/SA100MainForm";
 
 import { getLoggedInUser } from "./Services/AuthService";
-import Clients from "./Pages/Clients";
+// import Clients from "./Pages/Clients";
 
 // ================= PROTECTED ROUTE =================
 
@@ -117,8 +117,13 @@ const App = () => {
               />
             }
           >
-            <Route
+            {/* <Route
               path="/SA100"
+              element={<SA100MainForm />}
+            /> */}
+
+            <Route
+              path="/Dashboard/TaxandAccount/:businessId/return/:returnId/sa100"
               element={<SA100MainForm />}
             />
           </Route>
