@@ -1,16 +1,7 @@
-import {
-  useCallback,
-  useEffect,
-  useReducer,
-  useState,
-} from "react";
 
+import { useCallback, useEffect, useReducer, useState } from "react";
 import type { CSSProperties } from "react";
-
-import {
-  useNavigate,
-  useParams,
-} from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 import {
   Dialog,
@@ -26,11 +17,7 @@ import {
   Spinner,
 } from "@fluentui/react-components";
 
-import {
-  AddRegular,
-  SearchRegular,
-  EditRegular,
-} from "@fluentui/react-icons";
+import { AddRegular, SearchRegular, EditRegular } from "@fluentui/react-icons";
 
 import {
   createTaxReturn,
@@ -40,8 +27,7 @@ import {
   type TaxReturnItem,
 } from "../../Services/AuthService";
 
-// ================= TYPES =================
-
+// TYPES
 type TaxReturnForm = {
   taxYear: string;
   refNo: string;
@@ -86,8 +72,7 @@ type FormAction =
       type: "RESET";
     };
 
-// ================= INITIAL FORM =================
-
+// INITIAL FORM
 const initialForm: TaxReturnForm = {
   taxYear: "",
   refNo: "",
@@ -99,12 +84,8 @@ const initialForm: TaxReturnForm = {
   isSA105: false,
 };
 
-// ================= REDUCER =================
-
-function formReducer(
-  state: TaxReturnForm,
-  action: FormAction
-): TaxReturnForm {
+// REDUCER
+function formReducer(state: TaxReturnForm, action: FormAction): TaxReturnForm {
   switch (action.type) {
     case "UPDATE":
       return {
@@ -129,96 +110,59 @@ function formReducer(
   }
 }
 
-// ================= HELPERS =================
-
+// HELPERS
 const formatTaxYear = (yearId: number): string => {
   if (!Number.isInteger(yearId)) {
     return "-";
   }
 
-  const endYear =
-    yearId < 100 ? 2000 + yearId : yearId;
+  const endYear = yearId < 100 ? 2000 + yearId : yearId;
 
-  return `${endYear - 1}-${String(
-    endYear % 100
-  ).padStart(2, "0")}`;
+  return `${endYear - 1}-${String(endYear % 100).padStart(2, "0")}`;
 };
 
-const getFullName = (
-  firstName: string,
-  lastName: string
-): string => {
-  return [firstName, lastName]
-    .filter(Boolean)
-    .join(" ")
-    .trim();
+const getFullName = (firstName: string, lastName: string): string => {
+  return [firstName, lastName].filter(Boolean).join(" ").trim();
 };
 
-// ================= COMPONENT =================
-
+// COMPONENT
 export default function TaxReturnsDashboard() {
   const navigate = useNavigate();
+  const { businessId } = useParams<{ businessId: string }>();
 
-  const { businessId } = useParams<{
-    businessId: string;
-  }>();
-
-  // Toolbar
+  // TOOLBAR
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("Active");
 
-  // Tax Return Dialog
-  const [
-    isAddTaxReturnOpen,
-    setIsAddTaxReturnOpen,
-  ] = useState(false);
+  // TAX RETURN DIALOG
+  const [isAddTaxReturnOpen, setIsAddTaxReturnOpen] = useState(false);
+  const [form, dispatch] = useReducer(formReducer, initialForm);
 
-  const [form, dispatch] = useReducer(
-    formReducer,
-    initialForm
-  );
-
-  // Tax Returns
-  const [taxReturns, setTaxReturns] = useState<
-    TaxReturnItem[]
-  >([]);
-
+  // TAX RETURNS
+  const [taxReturns, setTaxReturns] = useState<TaxReturnItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
-
   const [error, setError] = useState("");
   const [listError, setListError] = useState("");
 
-  // Taxpayer Information
-  const [client, setClient] =
-    useState<BusinessClient | null>(null);
-
-  const [isClientLoading, setIsClientLoading] =
-    useState(true);
-
+  // TAXPAYER INFORMATION
+  const [client, setClient] = useState<BusinessClient | null>(null);
+  const [isClientLoading, setIsClientLoading] = useState(true);
   const [clientError, setClientError] = useState("");
 
-  const [
-    isEditTaxpayerOpen,
-    setIsEditTaxpayerOpen,
-  ] = useState(false);
-
-  const [isUpdatingClient, setIsUpdatingClient] =
-    useState(false);
-
+  const [isEditTaxpayerOpen, setIsEditTaxpayerOpen] = useState(false);
+  const [isUpdatingClient, setIsUpdatingClient] = useState(false);
   const [editError, setEditError] = useState("");
 
-  const [taxpayerForm, setTaxpayerForm] =
-    useState<TaxpayerForm>({
-      firstName: "",
-      lastName: "",
-      contactNumber: "",
-      email: "",
-      contactPerson: "",
-    });
+  const [taxpayerForm, setTaxpayerForm] = useState<TaxpayerForm>({
+    firstName: "",
+    lastName: "",
+    contactNumber: "",
+    email: "",
+    contactPerson: "",
+  });
 
-  // ================= LOAD TAX RETURNS =================
-
+  // LOAD TAX RETURNS
   const loadTaxReturns = useCallback(async () => {
     if (!businessId) {
       setTaxReturns([]);
@@ -231,31 +175,21 @@ export default function TaxReturnsDashboard() {
       setIsLoading(true);
       setListError("");
 
-      const data = await getTaxReturnsByClientId(
-        businessId
-      );
-
+      const data = await getTaxReturnsByClientId(businessId);
       setTaxReturns(data);
     } catch (err) {
-      console.error(
-        "Failed to load tax returns:",
-        err
-      );
-
+      console.error("Failed to load tax returns:", err);
       setTaxReturns([]);
 
       setListError(
-        err instanceof Error
-          ? err.message
-          : "Failed to load tax returns."
+        err instanceof Error ? err.message : "Failed to load tax returns."
       );
     } finally {
       setIsLoading(false);
     }
   }, [businessId]);
 
-  // ================= LOAD CLIENT =================
-
+  // LOAD CLIENT
   const loadClient = useCallback(async () => {
     if (!businessId) {
       setClient(null);
@@ -272,30 +206,22 @@ export default function TaxReturnsDashboard() {
       const response = await getBusinesses();
 
       // Supports an array response or { data: [...] }.
-      const businesses: BusinessClient[] =
-        Array.isArray(response)
-          ? response
-          : Array.isArray(response.data)
+      const businesses: BusinessClient[] = Array.isArray(response)
+        ? response
+        : Array.isArray(response.data)
           ? response.data
           : [];
 
-      const selectedClient = businesses.find(
-        (item) => item.id === businessId
-      );
+      const selectedClient = businesses.find((item) => item.id === businessId);
 
       if (!selectedClient) {
-        setClientError(
-          "Selected client information was not found."
-        );
+        setClientError("Selected client information was not found.");
         return;
       }
 
       setClient(selectedClient);
     } catch (err) {
-      console.error(
-        "Failed to load client information:",
-        err
-      );
+      console.error("Failed to load client information:", err);
 
       setClientError(
         err instanceof Error
@@ -307,19 +233,14 @@ export default function TaxReturnsDashboard() {
     }
   }, [businessId]);
 
-  // ================= INITIAL LOAD =================
-
+  // INITIAL LOAD
   useEffect(() => {
     void loadTaxReturns();
     void loadClient();
   }, [loadTaxReturns, loadClient]);
 
-  // ================= UPDATE TAX FORM =================
-
-  const updateField = (
-    field: keyof TaxReturnForm,
-    value: string | boolean
-  ) => {
+  // UPDATE TAX FORM
+  const updateField = (field: keyof TaxReturnForm, value: string | boolean) => {
     dispatch({
       type: "UPDATE",
       field,
@@ -327,15 +248,12 @@ export default function TaxReturnsDashboard() {
     });
   };
 
-  // ================= CREATE TAX RETURN =================
-
+  // CREATE TAX RETURN
   const handleSave = async () => {
     if (isSaving) return;
 
     if (!businessId) {
-      setError(
-        "Business ID is missing. Please select a business."
-      );
+      setError("Business ID is missing. Please select a business.");
       return;
     }
 
@@ -344,9 +262,7 @@ export default function TaxReturnsDashboard() {
       return;
     }
 
-    const yearId = Number(
-      form.taxYear.split("-")[1]
-    );
+    const yearId = Number(form.taxYear.split("-")[1]);
 
     if (!Number.isInteger(yearId)) {
       setError("Invalid tax year.");
@@ -355,11 +271,7 @@ export default function TaxReturnsDashboard() {
 
     const refNo = Number(form.refNo.trim());
 
-    if (
-      !form.refNo.trim() ||
-      !Number.isSafeInteger(refNo) ||
-      refNo <= 0
-    ) {
+    if (!form.refNo.trim() || !Number.isSafeInteger(refNo) || refNo <= 0) {
       setError("Please enter a valid Ref. No.");
       return;
     }
@@ -376,16 +288,10 @@ export default function TaxReturnsDashboard() {
       setIsSaving(true);
       setError("");
 
-      const result = await createTaxReturn(
-        businessId,
-        values
-      );
+      const result = await createTaxReturn(businessId, values);
 
       const returnId =
-        result.data?.id ??
-        result.data?._id ??
-        result.id ??
-        result._id;
+        result.data?.id ?? result.data?._id ?? result.id ?? result._id;
 
       await loadTaxReturns();
 
@@ -399,22 +305,19 @@ export default function TaxReturnsDashboard() {
         return;
       }
 
-    navigate(
-  `/Dashboard/TaxandAccount/${encodeURIComponent(businessId)}/return/${encodeURIComponent(String(returnId))}/sa100`
-);
+      navigate(
+        `/Dashboard/TaxandAccount/${encodeURIComponent(businessId)}/return/${encodeURIComponent(String(returnId))}/sa100`
+      );
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to create tax return."
+        err instanceof Error ? err.message : "Failed to create tax return."
       );
     } finally {
       setIsSaving(false);
     }
   };
 
-  // ================= CANCEL TAX RETURN =================
-
+  // CANCEL TAX RETURN
   const handleCancel = () => {
     if (isSaving) return;
 
@@ -423,25 +326,21 @@ export default function TaxReturnsDashboard() {
     setIsAddTaxReturnOpen(false);
   };
 
-  // ================= EDIT TAX RETURN =================
-
+  // EDIT TAX RETURN
   const handleEdit = (item: TaxReturnItem) => {
-  const returnId = item.id;
+    const returnId = item.id;
 
-  if (!returnId || !businessId) {
-    setListError(
-      "Return ID or Business ID is missing."
+    if (!returnId || !businessId) {
+      setListError("Return ID or Business ID is missing.");
+      return;
+    }
+
+    navigate(
+      `/Dashboard/TaxandAccount/${encodeURIComponent(businessId)}/return/${encodeURIComponent(String(returnId))}/sa100`
     );
-    return;
-  }
+  };
 
-  navigate(
-    `/Dashboard/TaxandAccount/${encodeURIComponent(businessId)}/return/${encodeURIComponent(String(returnId))}/sa100`
-  );
-};
-
-  // ================= OPEN TAXPAYER EDIT =================
-
+  // OPEN TAXPAYER EDIT
   const handleOpenTaxpayerEdit = () => {
     if (!client) return;
 
@@ -457,27 +356,19 @@ export default function TaxReturnsDashboard() {
     setIsEditTaxpayerOpen(true);
   };
 
-  // ================= UPDATE TAXPAYER FIELD =================
-
-  const updateTaxpayerField = (
-    field: keyof TaxpayerForm,
-    value: string
-  ) => {
+  // UPDATE TAXPAYER FIELD
+  const updateTaxpayerField = (field: keyof TaxpayerForm, value: string) => {
     setTaxpayerForm((previous) => ({
       ...previous,
       [field]: value,
     }));
   };
 
-  // ================= SAVE TAXPAYER =================
-
+  // SAVE TAXPAYER
   const handleUpdateTaxpayer = async () => {
     if (!client || isUpdatingClient) return;
 
-    if (
-      !taxpayerForm.firstName.trim() &&
-      !taxpayerForm.lastName.trim()
-    ) {
+    if (!taxpayerForm.firstName.trim() && !taxpayerForm.lastName.trim()) {
       setEditError("Please enter the taxpayer name.");
       return;
     }
@@ -491,11 +382,9 @@ export default function TaxReturnsDashboard() {
       ...client,
       firstName: taxpayerForm.firstName.trim(),
       lastName: taxpayerForm.lastName.trim(),
-      contactNumber:
-        taxpayerForm.contactNumber.trim(),
+      contactNumber: taxpayerForm.contactNumber.trim(),
       email: taxpayerForm.email.trim(),
-      contactPerson:
-        taxpayerForm.contactPerson.trim(),
+      contactPerson: taxpayerForm.contactPerson.trim(),
     };
 
     try {
@@ -515,7 +404,6 @@ export default function TaxReturnsDashboard() {
 
       if (!response.ok) {
         const responseText = await response.text();
-
         let message = "Failed to update taxpayer information.";
 
         try {
@@ -528,11 +416,11 @@ export default function TaxReturnsDashboard() {
         throw new Error(message);
       }
 
-      // Update the panel with the saved values
+      // UPDATE THE PANEL WITH THE SAVED VALUES
       setClient(updatedClient);
       setIsEditTaxpayerOpen(false);
 
-      // Reload the latest data from MongoDB
+      // RELOAD THE LATEST DATA FROM MONGODB
       void loadClient();
     } catch (err) {
       setEditError(
@@ -545,34 +433,24 @@ export default function TaxReturnsDashboard() {
     }
   };
 
-  // ================= SEARCH =================
+  // SEARCH
+  const filteredTaxReturns = taxReturns.filter((item) => {
+    const searchValue = search.trim().toLowerCase();
+    const refNo = String(item.refNo ?? "");
+    const taxYear = formatTaxYear(item.yearId);
+    const description = (item.description ?? "").toLowerCase();
 
-  const filteredTaxReturns = taxReturns.filter(
-    (item) => {
-      const searchValue = search
-        .trim()
-        .toLowerCase();
+    return (
+      refNo.toLowerCase().includes(searchValue) ||
+      taxYear.toLowerCase().includes(searchValue) ||
+      description.includes(searchValue)
+    );
+  });
 
-      const refNo = String(item.refNo ?? "");
-      const taxYear = formatTaxYear(item.yearId);
-      const description = (
-        item.description ?? ""
-      ).toLowerCase();
-
-      return (
-        refNo.toLowerCase().includes(searchValue) ||
-        taxYear.toLowerCase().includes(searchValue) ||
-        description.includes(searchValue)
-      );
-    }
-  );
-
-  // ================= UI =================
-
+  // UI
   return (
     <div>
-      {/* ================= MAIN LAYOUT ================= */}
-
+      {/* MAIN LAYOUT */}
       <div
         style={{
           display: "flex",
@@ -581,8 +459,7 @@ export default function TaxReturnsDashboard() {
           flexWrap: "wrap",
         }}
       >
-        {/* ================= LEFT SECTION ================= */}
-
+        {/* LEFT SECTION */}
         <div
           style={{
             flex: "3 1 600px",
@@ -590,7 +467,6 @@ export default function TaxReturnsDashboard() {
           }}
         >
           {/* TOOLBAR */}
-
           <div className="tax-toolbar">
             <Button
               appearance="subtle"
@@ -607,9 +483,7 @@ export default function TaxReturnsDashboard() {
               <Input
                 placeholder="Search..."
                 value={search}
-                onChange={(_, data) =>
-                  setSearch(data.value)
-                }
+                onChange={(_, data) => setSearch(data.value)}
                 contentBefore={<SearchRegular />}
               />
 
@@ -617,28 +491,17 @@ export default function TaxReturnsDashboard() {
                 value={status}
                 selectedOptions={[status]}
                 onOptionSelect={(_, data) =>
-                  setStatus(
-                    data.optionValue ?? "Active"
-                  )
+                  setStatus(data.optionValue ?? "Active")
                 }
               >
-                <Option value="Active">
-                  Active
-                </Option>
-
-                <Option value="Draft">
-                  Draft
-                </Option>
-
-                <Option value="Submitted">
-                  Submitted
-                </Option>
+                <Option value="Active">Active</Option>
+                <Option value="Draft">Draft</Option>
+                <Option value="Submitted">Submitted</Option>
               </Dropdown>
             </div>
           </div>
 
           {/* TAX RETURN TABLE */}
-
           <div
             style={{
               marginTop: 20,
@@ -688,21 +551,10 @@ export default function TaxReturnsDashboard() {
                       borderBottom: "1px solid #ddd",
                     }}
                   >
-                    <th style={headerStyle}>
-                      Ref. No.
-                    </th>
-
-                    <th style={headerStyle}>
-                      Tax Year
-                    </th>
-
-                    <th style={headerStyle}>
-                      Description
-                    </th>
-
-                    <th style={headerStyle}>
-                      Action
-                    </th>
+                    <th style={headerStyle}>Ref. No.</th>
+                    <th style={headerStyle}>Tax Year</th>
+                    <th style={headerStyle}>Description</th>
+                    <th style={headerStyle}>Action</th>
                   </tr>
                 </thead>
 
@@ -725,16 +577,13 @@ export default function TaxReturnsDashboard() {
                       <tr
                         key={item.id}
                         style={{
-                          borderBottom:
-                            "1px solid #e5e5e5",
+                          borderBottom: "1px solid #e5e5e5",
                         }}
                       >
                         <td style={cellStyle}>
                           <button
                             type="button"
-                            onClick={() =>
-                              handleEdit(item)
-                            }
+                            onClick={() => handleEdit(item)}
                             style={{
                               border: "none",
                               background: "transparent",
@@ -761,9 +610,7 @@ export default function TaxReturnsDashboard() {
                             appearance="subtle"
                             size="small"
                             icon={<EditRegular />}
-                            onClick={() =>
-                              handleEdit(item)
-                            }
+                            onClick={() => handleEdit(item)}
                           >
                             Edit
                           </Button>
@@ -777,8 +624,7 @@ export default function TaxReturnsDashboard() {
           </div>
         </div>
 
-        {/* ================= RIGHT SECTION ================= */}
-
+        {/* RIGHT SECTION */}
         <aside
           style={{
             flex: "1 1 260px",
@@ -790,7 +636,6 @@ export default function TaxReturnsDashboard() {
           }}
         >
           {/* TAXPAYER HEADING */}
-
           <div
             style={{
               display: "flex",
@@ -819,7 +664,6 @@ export default function TaxReturnsDashboard() {
           </div>
 
           {/* TAXPAYER DETAILS */}
-
           <div
             style={{
               backgroundColor: "#fff",
@@ -850,33 +694,23 @@ export default function TaxReturnsDashboard() {
                 }}
               >
                 <div>
-                  <div style={labelStyle}>
-                    Full Name
-                  </div>
-
+                  <div style={labelStyle}>Full Name</div>
                   <div style={valueStyle}>
-                    {getFullName(
-                      client.firstName,
-                      client.lastName
-                    ) || client.businessName || "-"}
+                    {getFullName(client.firstName, client.lastName) ||
+                      client.businessName ||
+                      "-"}
                   </div>
                 </div>
 
                 <div>
-                  <div style={labelStyle}>
-                    Phone
-                  </div>
-
+                  <div style={labelStyle}>Phone</div>
                   <div style={valueStyle}>
                     {client.contactNumber || "-"}
                   </div>
                 </div>
 
                 <div>
-                  <div style={labelStyle}>
-                    Email
-                  </div>
-
+                  <div style={labelStyle}>Email</div>
                   <div
                     style={{
                       ...valueStyle,
@@ -888,10 +722,7 @@ export default function TaxReturnsDashboard() {
                 </div>
 
                 <div>
-                  <div style={labelStyle}>
-                    Contact Person
-                  </div>
-
+                  <div style={labelStyle}>Contact Person</div>
                   <div style={valueStyle}>
                     {client.contactPerson || "-"}
                   </div>
@@ -906,8 +737,7 @@ export default function TaxReturnsDashboard() {
         </aside>
       </div>
 
-      {/* ================= ADD TAX RETURN DIALOG ================= */}
-
+      {/* ADD TAX RETURN DIALOG */}
       <Dialog
         open={isAddTaxReturnOpen}
         onOpenChange={(_, data) => {
@@ -923,9 +753,7 @@ export default function TaxReturnsDashboard() {
           }}
         >
           <DialogBody>
-            <DialogTitle>
-              Add Tax Return
-            </DialogTitle>
+            <DialogTitle>Add Tax Return</DialogTitle>
 
             <div
               style={{
@@ -936,7 +764,6 @@ export default function TaxReturnsDashboard() {
               }}
             >
               {/* TAX YEAR & REF NO */}
-
               <div
                 style={{
                   display: "flex",
@@ -950,11 +777,7 @@ export default function TaxReturnsDashboard() {
                   <Dropdown
                     placeholder="Select"
                     value={form.taxYear}
-                    selectedOptions={
-                      form.taxYear
-                        ? [form.taxYear]
-                        : []
-                    }
+                    selectedOptions={form.taxYear ? [form.taxYear] : []}
                     onOptionSelect={(_, data) =>
                       dispatch({
                         type: "SET_YEAR",
@@ -962,17 +785,9 @@ export default function TaxReturnsDashboard() {
                       })
                     }
                   >
-                    <Option value="2026-27">
-                      2026-27
-                    </Option>
-
-                    <Option value="2025-26">
-                      2025-26
-                    </Option>
-
-                    <Option value="2024-25">
-                      2024-25
-                    </Option>
+                    <Option value="2026-27">2026-27</Option>
+                    <Option value="2025-26">2025-26</Option>
+                    <Option value="2024-25">2024-25</Option>
                   </Dropdown>
                 </div>
 
@@ -981,18 +796,12 @@ export default function TaxReturnsDashboard() {
 
                   <Input
                     value={form.refNo}
-                    onChange={(_, data) =>
-                      updateField(
-                        "refNo",
-                        data.value
-                      )
-                    }
+                    onChange={(_, data) => updateField("refNo", data.value)}
                   />
                 </div>
               </div>
 
               {/* DESCRIPTION */}
-
               <div>
                 <label>Description</label>
 
@@ -1000,10 +809,7 @@ export default function TaxReturnsDashboard() {
                   style={{ width: "100%" }}
                   value={form.description}
                   onChange={(_, data) =>
-                    updateField(
-                      "description",
-                      data.value
-                    )
+                    updateField("description", data.value)
                   }
                 />
               </div>
@@ -1011,7 +817,6 @@ export default function TaxReturnsDashboard() {
               <hr />
 
               {/* IMPORT PREVIOUS YEAR */}
-
               <div
                 style={{
                   display: "flex",
@@ -1019,23 +824,17 @@ export default function TaxReturnsDashboard() {
                   alignItems: "center",
                 }}
               >
-                <span>
-                  Import from previous year?
-                </span>
+                <span>Import from previous year?</span>
 
                 <Checkbox
                   checked={form.importPreviousYear}
                   onChange={(_, data) =>
-                    updateField(
-                      "importPreviousYear",
-                      data.checked === true
-                    )
+                    updateField("importPreviousYear", data.checked === true)
                   }
                 />
               </div>
 
               {/* SOURCES OF INCOME */}
-
               <div>
                 <div
                   style={{
@@ -1049,8 +848,7 @@ export default function TaxReturnsDashboard() {
                 <div
                   style={{
                     display: "grid",
-                    gridTemplateColumns:
-                      "repeat(2, minmax(0, 1fr))",
+                    gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
                     gap: 12,
                   }}
                 >
@@ -1058,10 +856,7 @@ export default function TaxReturnsDashboard() {
                     label="Employment (SA102)"
                     checked={form.isSA102}
                     onChange={(_, data) =>
-                      updateField(
-                        "isSA102",
-                        data.checked === true
-                      )
+                      updateField("isSA102", data.checked === true)
                     }
                   />
 
@@ -1069,10 +864,7 @@ export default function TaxReturnsDashboard() {
                     label="Self Employment (SA103)"
                     checked={form.isSA103S}
                     onChange={(_, data) =>
-                      updateField(
-                        "isSA103S",
-                        data.checked === true
-                      )
+                      updateField("isSA103S", data.checked === true)
                     }
                   />
 
@@ -1080,10 +872,7 @@ export default function TaxReturnsDashboard() {
                     label="Partnership (SA104)"
                     checked={form.isSA104}
                     onChange={(_, data) =>
-                      updateField(
-                        "isSA104",
-                        data.checked === true
-                      )
+                      updateField("isSA104", data.checked === true)
                     }
                   />
 
@@ -1091,10 +880,7 @@ export default function TaxReturnsDashboard() {
                     label="UK Property (SA105)"
                     checked={form.isSA105}
                     onChange={(_, data) =>
-                      updateField(
-                        "isSA105",
-                        data.checked === true
-                      )
+                      updateField("isSA105", data.checked === true)
                     }
                   />
                 </div>
@@ -1144,8 +930,7 @@ export default function TaxReturnsDashboard() {
         </DialogSurface>
       </Dialog>
 
-      {/* ================= EDIT TAXPAYER DIALOG ================= */}
-
+      {/* EDIT TAXPAYER DIALOG */}
       <Dialog
         open={isEditTaxpayerOpen}
         onOpenChange={(_, data) => {
@@ -1162,9 +947,7 @@ export default function TaxReturnsDashboard() {
           }}
         >
           <DialogBody>
-            <DialogTitle>
-              Edit Taxpayer Information
-            </DialogTitle>
+            <DialogTitle>Edit Taxpayer Information</DialogTitle>
 
             <div
               style={{
@@ -1175,7 +958,6 @@ export default function TaxReturnsDashboard() {
               }}
             >
               {/* FULL NAME */}
-
               <div
                 style={{
                   display: "flex",
@@ -1190,10 +972,7 @@ export default function TaxReturnsDashboard() {
                     style={{ width: "100%" }}
                     value={taxpayerForm.firstName}
                     onChange={(_, data) =>
-                      updateTaxpayerField(
-                        "firstName",
-                        data.value
-                      )
+                      updateTaxpayerField("firstName", data.value)
                     }
                   />
                 </div>
@@ -1205,17 +984,13 @@ export default function TaxReturnsDashboard() {
                     style={{ width: "100%" }}
                     value={taxpayerForm.lastName}
                     onChange={(_, data) =>
-                      updateTaxpayerField(
-                        "lastName",
-                        data.value
-                      )
+                      updateTaxpayerField("lastName", data.value)
                     }
                   />
                 </div>
               </div>
 
               {/* PHONE */}
-
               <div>
                 <label>Phone</label>
 
@@ -1223,16 +998,12 @@ export default function TaxReturnsDashboard() {
                   style={{ width: "100%" }}
                   value={taxpayerForm.contactNumber}
                   onChange={(_, data) =>
-                    updateTaxpayerField(
-                      "contactNumber",
-                      data.value
-                    )
+                    updateTaxpayerField("contactNumber", data.value)
                   }
                 />
               </div>
 
               {/* EMAIL */}
-
               <div>
                 <label>Email</label>
 
@@ -1241,16 +1012,12 @@ export default function TaxReturnsDashboard() {
                   style={{ width: "100%" }}
                   value={taxpayerForm.email}
                   onChange={(_, data) =>
-                    updateTaxpayerField(
-                      "email",
-                      data.value
-                    )
+                    updateTaxpayerField("email", data.value)
                   }
                 />
               </div>
 
               {/* CONTACT PERSON */}
-
               <div>
                 <label>Contact Person</label>
 
@@ -1258,16 +1025,12 @@ export default function TaxReturnsDashboard() {
                   style={{ width: "100%" }}
                   value={taxpayerForm.contactPerson}
                   onChange={(_, data) =>
-                    updateTaxpayerField(
-                      "contactPerson",
-                      data.value
-                    )
+                    updateTaxpayerField("contactPerson", data.value)
                   }
                 />
               </div>
 
               {/* ERROR */}
-
               {editError && (
                 <div
                   role="alert"
@@ -1298,9 +1061,7 @@ export default function TaxReturnsDashboard() {
                 disabled={isUpdatingClient}
                 onClick={handleUpdateTaxpayer}
               >
-                {isUpdatingClient
-                  ? "Saving..."
-                  : "Save Changes"}
+                {isUpdatingClient ? "Saving..." : "Save Changes"}
               </Button>
             </DialogActions>
           </DialogBody>
@@ -1310,8 +1071,7 @@ export default function TaxReturnsDashboard() {
   );
 }
 
-// ================= STYLES =================
-
+// STYLES
 const headerStyle: CSSProperties = {
   padding: "12px 14px",
   fontWeight: 600,

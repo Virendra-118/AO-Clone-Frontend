@@ -1,10 +1,5 @@
-
 import { useState } from "react";
-
-import {
-  Input,
-} from "@fluentui/react-components";
-
+import { Input } from "@fluentui/react-components";
 import {
   SearchRegular,
   AppsRegular,
@@ -12,11 +7,11 @@ import {
 } from "@fluentui/react-icons";
 
 interface NavbarProps {
-    userName: string;
-    onAppChange: (app: string) => void;
+  userName: string;
+  onAppChange: (app: string) => void;
 }
-const Navbar = ({ userName, onAppChange }: NavbarProps) => {
 
+const Navbar = ({ userName, onAppChange }: NavbarProps) => {
   const [showApps, setShowApps] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   const [searchValue, setSearchValue] = useState("");
@@ -26,11 +21,8 @@ const Navbar = ({ userName, onAppChange }: NavbarProps) => {
     .toUpperCase();
 
   return (
-
     <header className="navbar">
-
       {/* Application Name */}
-
       <div className="navbar-brand">
         <span>Acting Office</span>
       </div>
@@ -39,55 +31,63 @@ const Navbar = ({ userName, onAppChange }: NavbarProps) => {
       <div className="navbar-actions">
         {/* Search */}
         <div className="navbar-search">
-
-          <Input placeholder="Search..." value={searchValue} onChange={(event) => setSearchValue(event.target.value)}
-            contentBefore={<SearchRegular />} appearance="outline" size="small" />
+          <Input
+            placeholder="Search..."
+            value={searchValue}
+            onChange={(event) => setSearchValue(event.target.value)}
+            contentBefore={<SearchRegular />}
+            appearance="outline"
+            size="small"
+          />
         </div>
 
-     <div className="navbar-menu-wrapper">
-  <button
-    className="navbar-icon-button"
-    onClick={() => {
-      setShowApps(!showApps);
-      setShowProfile(false);
-    }}
-    aria-label="Select application"
-  >
-    <AppsRegular />
-  </button>
+        <div className="navbar-menu-wrapper">
+          <button
+            className="navbar-icon-button"
+            onClick={() => {
+              setShowApps(!showApps);
+              setShowProfile(false);
+            }}
+            aria-label="Select application"
+          >
+            <AppsRegular />
+          </button>
 
-  {showApps && (
-    <div className="navbar-dropdown apps-dropdown">
-      {["Payroll", "Tax & Account", "Bookkeeping", "Audit"].map((app) => (
-        <button
-          key={app}
-          onClick={() => {
-            onAppChange(app);
-            setShowApps(false);
-          }}
-        >
-          {app}
-        </button>
-      ))}
-    </div>
-  )}
-</div>
+          {showApps && (
+            <div className="navbar-dropdown apps-dropdown">
+              {["Payroll", "Tax & Account", "Bookkeeping", "Audit"].map((app) => (
+                <button
+                  key={app}
+                  onClick={() => {
+                    onAppChange(app);
+                    setShowApps(false);
+                  }}
+                >
+                  {app}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
 
         {/* User Profile */}
-
-        <div className ="navbar-menu-wrapper">
-
-          <button className="profile-button" onClick={() => { setShowProfile(!showProfile); setShowApps(false);}} aria-label="User profile">
-            <span className="profile-initials"> {initials} </span>
+        <div className="navbar-menu-wrapper">
+          <button
+            className="profile-button"
+            onClick={() => {
+              setShowProfile(!showProfile);
+              setShowApps(false);
+            }}
+            aria-label="User profile"
+          >
+            <span className="profile-initials">{initials}</span>
             <ChevronDownRegular className="profile-chevron" />
           </button>
 
           {showProfile && (
             <div className="navbar-dropdown profile-dropdown">
-              <p className="profile-name"> {userName} </p>
-
-              <p className="profile-role"> Acting Office User </p>
-
+              <p className="profile-name">{userName}</p>
+              <p className="profile-role">Acting Office User</p>
             </div>
           )}
         </div>
@@ -95,4 +95,5 @@ const Navbar = ({ userName, onAppChange }: NavbarProps) => {
     </header>
   );
 };
+
 export default Navbar;

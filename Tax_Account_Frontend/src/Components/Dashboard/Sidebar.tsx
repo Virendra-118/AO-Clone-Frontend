@@ -1,3 +1,4 @@
+
 import {
   HomeRegular,
   MailRegular,
@@ -14,7 +15,6 @@ interface SidebarProps {
 }
 
 const Sidebar = ({ activeItem, onNavigate, role }: SidebarProps) => {
-
   const isAdmin = role === "Admin";
 
   const navigationItems = [
@@ -43,45 +43,32 @@ const Sidebar = ({ activeItem, onNavigate, role }: SidebarProps) => {
 
   return (
     <aside className="sidebar">
-
       <div className="sidebar-navigation">
-
         {navigationItems.map((section) => {
-
-          const visibleItems = section.items.filter(
-            (item) => item.allowed
-          );
+          const visibleItems = section.items.filter((item) => item.allowed);
 
           if (visibleItems.length === 0) return null;
 
           return (
             <div className="sidebar-section" key={section.section || "main"}>
-
               {section.section && (
-                <h4 className="sidebar-heading">
-                  {section.section}
-                </h4>
+                <h4 className="sidebar-heading">{section.section}</h4>
               )}
 
               {visibleItems.map((item) => (
                 <button
                   key={item.label}
-                  className={`sidebar-item ${
-                    activeItem === item.label ? "active" : ""
-                  }`}
+                  className={`sidebar-item ${activeItem === item.label ? "active" : ""}`}
                   onClick={() => onNavigate(item.label)}
                 >
                   <span className="sidebar-icon">{item.icon}</span>
                   <span>{item.label}</span>
                 </button>
               ))}
-
             </div>
           );
         })}
-
       </div>
-
     </aside>
   );
 };

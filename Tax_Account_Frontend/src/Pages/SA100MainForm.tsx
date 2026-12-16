@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { makeStyles } from "@fluentui/react-components";
@@ -6,15 +7,13 @@ import SA100Sidebar from "../Components/SA100Main/SA100Sidebar";
 import InterestDividendStatePension from "../Components/SA100Main/InterestDividendStatePension";
 import TaxReliefs from "../Components/SA100Main/TaxReliefs";
 
-// ================= STYLES =================
-
+// STYLES
 const useStyles = makeStyles({
   container: {
     display: "flex",
     height: "100vh",
     backgroundColor: "#fff",
   },
-
   content: {
     flex: 1,
     padding: "24px",
@@ -22,24 +21,20 @@ const useStyles = makeStyles({
   },
 });
 
-// ================= COMPONENT =================
-
+// COMPONENT
 const SA100MainForm = () => {
   const styles = useStyles();
 
-  // Get Business ID and Return ID from URL
+  // GET BUSINESS ID AND RETURN ID FROM URL
   const { businessId, returnId } = useParams<{
     businessId: string;
     returnId: string;
   }>();
 
-  // Sidebar selected section
-  const [selectedMenu, setSelectedMenu] = useState(
-    "interest-dividend"
-  );
+  // SIDEBAR SELECTED SECTION
+  const [selectedMenu, setSelectedMenu] = useState("interest-dividend");
 
-  // ================= RENDER CONTENT =================
-
+  // RENDER CONTENT
   const renderContent = () => {
     switch (selectedMenu) {
       case "interest-dividend":
@@ -62,41 +57,32 @@ const SA100MainForm = () => {
         );
 
       case "child-benefit":
-        return (
-          <h2>High Income Child Benefit Charge</h2>
-        );
+        return <h2>High Income Child Benefit Charge</h2>;
 
       case "finishing-return":
         return <h2>Finishing your Tax Return</h2>;
 
       case "sa110":
-        return (
-          <h2>Tax Calculation Summary (SA110)</h2>
-        );
+        return <h2>Tax Calculation Summary (SA110)</h2>;
 
       case "attachments":
-        return (
-          <h2>Any Other Information & Attachments</h2>
-        );
+        return <h2>Any Other Information & Attachments</h2>;
 
       default:
         return <h2>Select a section</h2>;
     }
   };
 
-  // ================= UI =================
-
+  // UI
   return (
     <div className={styles.container}>
       {/* SA100 SIDEBAR */}
-
       <SA100Sidebar
         selectedMenu={selectedMenu}
         onMenuSelect={setSelectedMenu}
       />
 
       {/* MAIN CONTENT */}
-
       <div className={styles.content}>
         {!businessId || !returnId ? (
           <h3>

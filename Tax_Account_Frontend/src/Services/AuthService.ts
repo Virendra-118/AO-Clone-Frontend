@@ -1,20 +1,18 @@
 
 const API_URL = "http://localhost:5042/api/ActingOfficeUser";
 
-// Registration Interface
+// REGISTRATION INTERFACE
 export interface RegisterData {
   fullName: string;
   email: string;
   password: string;
 }
 
-// Register API
+// REGISTER API
 export const registerUser = async (data: RegisterData) => {
   const response = await fetch(`${API_URL}/register`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
 
@@ -27,7 +25,7 @@ export const registerUser = async (data: RegisterData) => {
   return result;
 };
 
-// Login Response Interface
+// LOGIN RESPONSE INTERFACE
 export interface LoginResponse {
   message: string;
   token: string;
@@ -40,37 +38,33 @@ export interface LoginResponse {
   };
 }
 
-// Login API
+// LOGIN API
 export const loginUser = async (values: {
   email: string;
   password: string;
 }): Promise<LoginResponse> => {
   const response = await fetch(`${API_URL}/login`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(values),
   });
 
   const data = await response.json();
 
   if (!response.ok) {
-    throw new Error(
-      data.message || "Login failed. Please check your credentials."
-    );
+    throw new Error(data.message || "Login failed. Please check your credentials.");
   }
 
-  // Store JWT token
+  // STORE JWT TOKEN
   localStorage.setItem("token", data.token);
 
-  // Store logged-in user details, including role
+  // STORE LOGGED-IN USER DETAILS
   localStorage.setItem("user", JSON.stringify(data.user));
 
   return data;
 };
 
-// Get Logged-in User
+// GET LOGGED-IN USER
 export const getLoggedInUser = () => {
   const user = localStorage.getItem("user");
 
@@ -81,20 +75,20 @@ export const getLoggedInUser = () => {
   return JSON.parse(user);
 };
 
-// Get User Role
+// GET USER ROLE
 export const getUserRole = (): string | null => {
   const user = getLoggedInUser();
 
   return user?.role || null;
 };
 
-// Logout
+// LOGOUT
 export const logoutUser = () => {
   localStorage.removeItem("token");
   localStorage.removeItem("user");
 };
 
-// Business Interface
+// BUSINESS INTERFACE
 export interface BusinessValues {
   businessName: string;
   businessType: string;
@@ -106,27 +100,22 @@ export interface BusinessValues {
   notes: string;
 }
 
-// Business Registration API
+// BUSINESS REGISTRATION API
 export const Business = async (values: BusinessValues) => {
-  const response = await fetch(
-    "http://localhost:5042/api/ClientControllers/add",
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        businessName: values.businessName,
-        businessType: values.businessType,
-        contactPerson: values.contactPerson,
-        firstName: values.firstName,
-        lastName: values.lastName,
-        contactNumber: values.phoneNumber,
-        email: values.contactEmail,
-        notes: values.notes,
-      }),
-    }
-  );
+  const response = await fetch("http://localhost:5042/api/ClientControllers/add", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      businessName: values.businessName,
+      businessType: values.businessType,
+      contactPerson: values.contactPerson,
+      firstName: values.firstName,
+      lastName: values.lastName,
+      contactNumber: values.phoneNumber,
+      email: values.contactEmail,
+      notes: values.notes,
+    }),
+  });
 
   const data = await response.json();
 
@@ -137,7 +126,7 @@ export const Business = async (values: BusinessValues) => {
   return data;
 };
 
-// Get Businesses API with Pagination
+// GET BUSINESSES API WITH PAGINATION
 export const getBusinesses = async (
   pageNumber: number = 1,
   pageSize: number = 10
@@ -153,7 +142,7 @@ export const getBusinesses = async (
   return await response.json();
 };
 
-// Tax Return Interface
+// TAX RETURN INTERFACE
 export interface CreateTaxReturnRequest {
   yearId: number;
   refNo: number;
@@ -162,7 +151,7 @@ export interface CreateTaxReturnRequest {
   isSA103S: boolean;
 }
 
-// Create Tax Return API
+// CREATE TAX RETURN API
 export const createTaxReturn = async (
   clientId: string,
   values: CreateTaxReturnRequest
@@ -171,9 +160,7 @@ export const createTaxReturn = async (
     `http://localhost:5042/api/${encodeURIComponent(clientId)}/NewReturn`,
     {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(values),
     }
   );
@@ -187,7 +174,7 @@ export const createTaxReturn = async (
   return data;
 };
 
-// Add SA100 Main Form API
+// ADD SA100 MAIN FORM API
 export const addSA100MainForm = async (
   businessId: string,
   returnId: string,
@@ -198,9 +185,7 @@ export const addSA100MainForm = async (
       `http://localhost:5042/api/${businessId}/AddMainFormData/${returnId}`,
       {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       }
     );
@@ -208,9 +193,7 @@ export const addSA100MainForm = async (
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(
-        data.message || "Failed to save SA1100 Main Form."
-      );
+      throw new Error(data.message || "Failed to save SA1100 Main Form.");
     }
 
     return data;
@@ -220,126 +203,43 @@ export const addSA100MainForm = async (
   }
 };
 
-// export const saveSA100IncomeField = async (
-//     clientId: string,
-//     returnId: string,
-//     fieldName: string,
-//     value: number
-// ) => {
-//     try {
-//         const response = await fetch(
-//             `http://localhost:5042/api/${clientId}/SaveIncomeField/${returnId}`,
-//             {
-//                 method: "POST",
-//                 headers: {
-//                     "Content-Type": "application/json",
-//                 },
-//                 body: JSON.stringify({
-//                     fieldName,
-//                     value,
-//                 }),
-//             }
-//         );
-
-//         const data = await response.json();
-
-//         if (!response.ok) {
-//             throw new Error(
-//                 data.message || "Failed to save income field."
-//             );
-//         }
-
-//         return data;
-//     } catch (error) {
-//         console.error("SA100 Income Auto-Save Error:", error);
-//         throw error;
-//     }
-// };
-
-
-// export const saveSA100TaxReliefField = async (
-//     clientId: string,
-//     returnId: string,
-//     fieldName: string,
-//     value: number | boolean | string
-// ) => {
-//     try {
-//         const response = await fetch(
-//             `http://localhost:5042/api/SA100Return/${clientId}/SaveTaxReliefField/${returnId}`,
-//             {
-//                 method: "POST",
-//                 headers: {
-//                     "Content-Type": "application/json",
-//                 },
-//                 body: JSON.stringify({
-//                     fieldName,
-//                     value,
-//                 }),
-//             }
-//         );
-
-//         const data = await response.json();
-
-//         if (!response.ok) {
-//             throw new Error(
-//                 data.message || "Failed to save Tax Relief field."
-//             );
-//         }
-
-//         return data;
-//     } catch (error) {
-//         console.error("Tax Relief API Error:", error);
-//         throw error;
-//     }
-// };
-
-
-
-
+// SAVE SA100 FIELD
 export const saveSA100Field = async (
-    clientId: string,
-    returnId: string,
-    section: string,
-    fieldName: string,
-    value: number
+  clientId: string,
+  returnId: string,
+  section: string,
+  fieldName: string,
+  value: number
 ) => {
-    const response = await fetch(
-        `http://localhost:5042/api/${clientId}/SaveSA100Field/${returnId}`,
-        {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-                section,
-                fieldName,
-                value,
-            }),
-        }
-    );
-
-    const responseText = await response.text();
-
-    let data: any = {};
-
-    if (responseText) {
-        try {
-            data = JSON.parse(responseText);
-        } catch {
-            data = {};
-        }
+  const response = await fetch(
+    `http://localhost:5042/api/${clientId}/SaveSA100Field/${returnId}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ section, fieldName, value }),
     }
+  );
 
-    if (!response.ok) {
-        throw new Error(
-            data.message || `Request failed: ${response.status}`
-        );
+  const responseText = await response.text();
+
+  let data: any = {};
+
+  if (responseText) {
+    try {
+      data = JSON.parse(responseText);
+    } catch {
+      data = {};
     }
+  }
 
-    return data;
+  if (!response.ok) {
+    throw new Error(data.message || `Request failed: ${response.status}`);
+  }
+
+  return data;
 };
 
-// Tax Return Interface
+// TAX RETURN ITEM INTERFACE
 export interface TaxReturnItem {
   id: string;
   clientId: string;
@@ -350,19 +250,16 @@ export interface TaxReturnItem {
   isSA103S: boolean;
 }
 
-// Get All Tax Returns By Client ID
+// GET ALL TAX RETURNS BY CLIENT ID
 export const getTaxReturnsByClientId = async (
   clientId: string
 ): Promise<TaxReturnItem[]> => {
-
   const response = await fetch(
     `http://localhost:5042/api/${encodeURIComponent(clientId)}/GetReturnsByClientId`
   );
 
   if (!response.ok) {
-    throw new Error(
-      `Failed to fetch tax returns. Status: ${response.status}`
-    );
+    throw new Error(`Failed to fetch tax returns. Status: ${response.status}`);
   }
 
   const data: TaxReturnItem[] = await response.json();

@@ -1,3 +1,4 @@
+
 import {
   Accordion,
   AccordionHeader,
@@ -17,17 +18,14 @@ const useStyles = makeStyles({
     borderRight: "1px solid #e5e5e5",
     height: "100%",
   },
-
   menuItem: {
     padding: "12px 16px",
     cursor: "pointer",
     borderBottom: "1px solid #e5e5e5",
-
     ":hover": {
       backgroundColor: "#f5f5f5",
     },
   },
-
   activeMenu: {
     padding: "12px 16px",
     cursor: "pointer",
@@ -38,55 +36,28 @@ const useStyles = makeStyles({
   },
 });
 
-const SA100Sidebar = ({
-  selectedMenu,
-  onMenuSelect,
-}: SA100SidebarProps) => {
+const SA100Sidebar = ({ selectedMenu, onMenuSelect }: SA100SidebarProps) => {
   const styles = useStyles();
 
   const menuItems = [
-    {
-      id: "interest-dividend",
-      title: "Interest, Dividend & State Pension",
-    },
-    {
-      id: "miscellaneous-income",
-      title: "Miscellaneous Incomes",
-    },
-    {
-      id: "tax-reliefs",
-      title: "Tax Reliefs",
-    },
-    {
-      id: "child-benefit",
-      title: "High Income Child Benefit Charge",
-    },
-    {
-      id: "finishing-return",
-      title: "Finishing your Tax Return",
-    },
+    { id: "interest-dividend", title: "Interest, Dividend & State Pension" },
+    { id: "miscellaneous-income", title: "Miscellaneous Incomes" },
+    { id: "tax-reliefs", title: "Tax Reliefs" },
+    { id: "child-benefit", title: "High Income Child Benefit Charge" },
+    { id: "finishing-return", title: "Finishing your Tax Return" },
   ];
 
   return (
     <div className={styles.sidebar}>
       <Accordion collapsible defaultOpenItems={["sa100"]}>
         <AccordionItem value="sa100">
-          <AccordionHeader>
-            Main Form (SA100)
-          </AccordionHeader>
-
+          <AccordionHeader>Main Form (SA100)</AccordionHeader>
           <AccordionPanel>
             {menuItems.map((item) => (
               <div
                 key={item.id}
-                className={
-                  selectedMenu === item.id
-                    ? styles.activeMenu
-                    : styles.menuItem
-                }
-                onClick={() =>
-                  onMenuSelect(item.id)
-                }
+                className={selectedMenu === item.id ? styles.activeMenu : styles.menuItem}
+                onClick={() => onMenuSelect(item.id)}
               >
                 {item.title}
               </div>
@@ -96,27 +67,15 @@ const SA100Sidebar = ({
       </Accordion>
 
       <div
-        className={
-          selectedMenu === "sa110"
-            ? styles.activeMenu
-            : styles.menuItem
-        }
-        onClick={() =>
-          onMenuSelect("sa110")
-        }
+        className={selectedMenu === "sa110" ? styles.activeMenu : styles.menuItem}
+        onClick={() => onMenuSelect("sa110")}
       >
         Tax Calculation Summary (SA110)
       </div>
 
       <div
-        className={
-          selectedMenu === "attachments"
-            ? styles.activeMenu
-            : styles.menuItem
-        }
-        onClick={() =>
-          onMenuSelect("attachments")
-        }
+        className={selectedMenu === "attachments" ? styles.activeMenu : styles.menuItem}
+        onClick={() => onMenuSelect("attachments")}
       >
         Any Other Information & Attachments
       </div>
