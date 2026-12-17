@@ -93,10 +93,10 @@ export interface BusinessValues {
   businessName: string;
   businessType: string;
   contactPerson: string;
-  firstName: string;
-  lastName: string;
-  phoneNumber: string;
-  contactEmail: string;
+  // firstName: string;
+  // lastName: string;
+  contactNumber: string;
+  email: string;
   notes: string;
 }
 
@@ -109,10 +109,10 @@ export const Business = async (values: BusinessValues) => {
       businessName: values.businessName,
       businessType: values.businessType,
       contactPerson: values.contactPerson,
-      firstName: values.firstName,
-      lastName: values.lastName,
-      contactNumber: values.phoneNumber,
-      email: values.contactEmail,
+      // firstName: values.firstName,
+      // lastName: values.lastName,
+      contactNumber: values.contactNumber,
+      email: values.email,
       notes: values.notes,
     }),
   });
@@ -207,7 +207,6 @@ export const addSA100MainForm = async (
 export const saveSA100Field = async (
   clientId: string,
   returnId: string,
-  section: string,
   fieldName: string,
   value: number
 ) => {
@@ -216,7 +215,7 @@ export const saveSA100Field = async (
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ section, fieldName, value }),
+      body: JSON.stringify({  fieldName, value }),
     }
   );
 

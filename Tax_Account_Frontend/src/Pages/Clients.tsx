@@ -119,25 +119,49 @@ const Clients = () => {
 
   // FORMIK
 
+  // const formik = useFormik({
+  //   initialValues,
+  //   onSubmit: async (values, { resetForm }) => {
+  //     try {
+  //       await addBusiness(values);
+
+  //       setPageNumber(1);
+  //       setRefreshKey(previous => previous + 1);
+
+  //       resetForm();
+  //       setIsContactSectionOpen(false);
+  //       setIsBusinessDrawerOpen(false);
+  //     } catch (error) {
+  //       console.error("Business registration error:", error);
+
+  //       alert(error instanceof Error ? error.message : "Something went wrong.");
+  //     }
+  //   },
+  // });
+
   const formik = useFormik({
-    initialValues,
-    onSubmit: async (values, { resetForm }) => {
-      try {
-        await addBusiness(values);
+  initialValues,
+  onSubmit: async (values, { resetForm }) => {
+    try {
+      console.log("Submitted Business Data:", values);
+      console.log("Email:", values.email);
 
-        setPageNumber(1);
-        setRefreshKey(previous => previous + 1);
+      await addBusiness(values);
 
-        resetForm();
-        setIsContactSectionOpen(false);
-        setIsBusinessDrawerOpen(false);
-      } catch (error) {
-        console.error("Business registration error:", error);
+      setPageNumber(1);
+      setRefreshKey(previous => previous + 1);
 
-        alert(error instanceof Error ? error.message : "Something went wrong.");
-      }
-    },
-  });
+      resetForm();
+      setIsContactSectionOpen(false);
+      setIsBusinessDrawerOpen(false);
+    } catch (error) {
+      console.error("Business registration error:", error);
+      alert(error instanceof Error ? error.message : "Something went wrong.");
+    }
+  },
+});
+
+  
 
   // DRAWER HANDLERS
 
@@ -583,53 +607,58 @@ const Clients = () => {
 
             {/* CONTACT DETAILS */}
 
-            <div className="contact-section">
-              <button
-                type="button"
-                className="contact-section-header"
-                onClick={() => setIsContactSectionOpen(previous => !previous)}
-                aria-expanded={isContactSectionOpen}
-              >
-                <span>Contact Details</span>
-                <span className="contact-toggle-icon">
-                  {isContactSectionOpen ? "−" : "+"}
-                </span>
-              </button>
+         
 
-              {isContactSectionOpen && (
-                <div className="contact-section-body">
-                  <Field label="Phone Number">
-                    <Input
-                      name="phoneNumber"
-                      type="tel"
-                      placeholder="Enter phone number"
-                      value={formik.values.contactNumber}
-                      onChange={formik.handleChange}
-                    />
-                  </Field>
+{/* CONTACT DETAILS */}
+<div className="contact-section">
+  <button
+    type="button"
+    className="contact-section-header"
+    onClick={() => setIsContactSectionOpen(previous => !previous)}
+    aria-expanded={isContactSectionOpen}
+  >
+    <span>Contact Details</span>
+    <span className="contact-toggle-icon">
+      {isContactSectionOpen ? "−" : "+"}
+    </span>
+  </button>
 
-                  <Field label="Contact Email">
-                    <Input
-                      name="contactEmail"
-                      type="email"
-                      placeholder="Enter email address"
-                      value={formik.values.email}
-                      onChange={formik.handleChange}
-                    />
-                  </Field>
+  {isContactSectionOpen && (
+    <div className="contact-section-body">
+      <Field label="Phone Number">
+        <Input
+          name="contactNumber"
+          type="tel"
+          placeholder="Enter phone number"
+          value={formik.values.contactNumber}
+          onChange={(_, data) => formik.setFieldValue("contactNumber", data.value)}
+        />
+      </Field>
 
-                  <Field label="Notes">
-                    <Textarea
-                      name="notes"
-                      placeholder="Enter additional notes"
-                      value={formik.values.notes}
-                      onChange={formik.handleChange}
-                      resize="vertical"
-                    />
-                  </Field>
-                </div>
-              )}
-            </div>
+      <Field label="Contact Email">
+        <Input
+          name="email"
+          type="email"
+          placeholder="Enter email address"
+          value={formik.values.email}
+          onChange={(_, data) => formik.setFieldValue("email", data.value)}
+        />
+      </Field>
+
+      <Field label="Notes">
+        <Textarea
+          name="notes"
+          placeholder="Enter additional notes"
+          value={formik.values.notes}
+          onChange={(_, data) => formik.setFieldValue("notes", data.value)}
+          resize="vertical"
+        />
+      </Field>
+    </div>
+  )}
+</div>
+
+
 
             {/* FORM ACTIONS */}
 

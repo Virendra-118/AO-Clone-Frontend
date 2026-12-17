@@ -1,13 +1,11 @@
 
 import { useState } from "react";
-import { useParams } from "react-router-dom";
 import { makeStyles } from "@fluentui/react-components";
 
 import SA100Sidebar from "../Components/SA100Main/SA100Sidebar";
 import InterestDividendStatePension from "../Components/SA100Main/InterestDividendStatePension";
 import TaxReliefs from "../Components/SA100Main/TaxReliefs";
 
-// STYLES
 const useStyles = makeStyles({
   container: {
     display: "flex",
@@ -21,40 +19,20 @@ const useStyles = makeStyles({
   },
 });
 
-// COMPONENT
 const SA100MainForm = () => {
   const styles = useStyles();
-
-  // GET BUSINESS ID AND RETURN ID FROM URL
-  const { businessId, returnId } = useParams<{
-    businessId: string;
-    returnId: string;
-  }>();
-
-  // SIDEBAR SELECTED SECTION
   const [selectedMenu, setSelectedMenu] = useState("interest-dividend");
 
-  // RENDER CONTENT
   const renderContent = () => {
     switch (selectedMenu) {
       case "interest-dividend":
-        return (
-          <InterestDividendStatePension
-            clientId={businessId || ""}
-            returnId={returnId || ""}
-          />
-        );
+        return <InterestDividendStatePension />;
 
       case "miscellaneous-income":
         return <h2>Miscellaneous Incomes</h2>;
 
       case "tax-reliefs":
-        return (
-          <TaxReliefs
-            clientId={businessId || ""}
-            returnId={returnId || ""}
-          />
-        );
+        return <TaxReliefs />;
 
       case "child-benefit":
         return <h2>High Income Child Benefit Charge</h2>;
@@ -73,26 +51,15 @@ const SA100MainForm = () => {
     }
   };
 
-  // UI
   return (
     <div className={styles.container}>
-      {/* SA100 SIDEBAR */}
       <SA100Sidebar
         selectedMenu={selectedMenu}
         onMenuSelect={setSelectedMenu}
       />
 
-      {/* MAIN CONTENT */}
       <div className={styles.content}>
-        {!businessId || !returnId ? (
-          <h3>
-            Business ID or Return ID is missing.
-            Please open this form from the selected
-            business return.
-          </h3>
-        ) : (
-          renderContent()
-        )}
+        {renderContent()}
       </div>
     </div>
   );
