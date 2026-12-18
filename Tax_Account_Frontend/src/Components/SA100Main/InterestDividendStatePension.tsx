@@ -13,9 +13,7 @@
 // } from "@fluentui/react-components";
 // import { saveSA100Field } from "../../Services/AuthService";
 
-
-
-// interface SA100InputItem {
+// interface SA100InputItem {`
 //   description: string;
 //   box: string;
 //   fieldName: string;

@@ -1,24 +1,30 @@
-
-/* Clients Page */
+/* =========================================
+   CLIENTS PAGE
+========================================= */
 
 .clients-page {
   width: 100%;
-  padding: 15px 0;
+  min-width: 0;
+  padding: 10px 0 20px;
+  box-sizing: border-box;
+  background: #fff;
 }
 
-/* Header */
+/* =========================================
+   PAGE HEADER
+========================================= */
 
 .clients-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 15px;
-  margin-bottom: 25px;
+  margin-bottom: 12px;
 }
 
 .clients-header h2 {
   margin: 0;
-  font-size: 23px;
+  font-size: 21px;
   font-weight: 600;
   color: #242424;
 }
@@ -31,17 +37,20 @@
 
 .clients-actions {
   display: flex;
+  align-items: center;
   gap: 10px;
 }
 
-/* Tabs */
+/* =========================================
+   TABS
+========================================= */
 
 .clients-tabs {
   display: flex;
   align-items: center;
-  gap: 25px;
+  gap: 22px;
+  margin-bottom: 0;
   border-bottom: 1px solid #e5e5e5;
-  margin-bottom: 20px;
 }
 
 .clients-tab {
@@ -49,9 +58,12 @@
   padding: 12px 5px;
   border: none;
   background: transparent;
-  color: #666;
-  font-size: 14px;
+  color: #555;
+  font-size: 13px;
+  font-weight: 400;
+  white-space: nowrap;
   cursor: pointer;
+  transition: color 0.2s ease;
 }
 
 .clients-tab:hover {
@@ -73,34 +85,109 @@
   background: #0866e8;
 }
 
-/* List Container */
+/* =========================================
+   BUSINESS TOOLBAR
+========================================= */
+
+.business-toolbar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  margin: 0;
+  box-sizing: border-box;
+  border-bottom: 1px solid #eeeeee;
+}
+
+/* LEFT SIDE: ADD BUSINESS + REFRESH */
+
+.business-toolbar-left {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.business-toolbar-left .fui-Button {
+  min-width: auto;
+  padding: 5px 9px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 400;
+  white-space: nowrap;
+  color: #333;
+}
+
+.business-toolbar-left .fui-Button:hover {
+  background: #f2f6fc;
+  color: #0866e8;
+}
+
+/* RIGHT SIDE: SEARCH + STATUS */
+
+.business-filters {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.business-search {
+  width: 190px;
+  min-width: 160px;
+}
+
+.business-status-filter {
+  width: 145px;
+  min-width: 130px;
+}
+
+.business-filters .fui-Input,
+.business-filters .fui-Dropdown {
+  min-height: 32px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+/* =========================================
+   LIST CONTAINER
+========================================= */
 
 .clients-list {
   width: 100%;
+  min-width: 0;
   min-height: 150px;
-  padding: 18px 20px;
-  border: 1px solid #e5e5e5;
-  border-radius: 7px;
+  padding: 15px 0;
+  box-sizing: border-box;
   background: #fff;
 }
 
 .clients-list h3 {
-  margin: 0 0 22px;
+  margin: 0 0 18px;
   font-size: 16px;
   font-weight: 600;
+  color: #242424;
 }
 
 .empty-message {
-  padding: 20px 0;
-  color: #888;
+  padding: 20px 12px;
+  color: #777;
   font-size: 13px;
 }
 
-/* Tables */
+/* =========================================
+   BUSINESS TABLE
+========================================= */
 
 .business-table-wrapper {
   width: 100%;
   overflow-x: auto;
+  background: #fff;
 }
 
 .business-table {
@@ -108,29 +195,128 @@
   border-collapse: collapse;
   text-align: left;
   white-space: nowrap;
+  font-size: 12px;
 }
 
 .business-table th {
-  padding: 13px 12px;
-  background: #f7f8fa;
-  color: #555;
+  padding: 10px 12px;
+  background: #f5f5f5;
+  color: #0754bc;
   font-size: 12px;
   font-weight: 600;
-  border-bottom: 1px solid #e5e5e5;
+  border-bottom: 1px solid #dedede;
 }
 
 .business-table td {
-  padding: 14px 12px;
+  padding: 10px 12px;
   color: #444;
-  font-size: 13px;
-  border-bottom: 1px solid #eeeeee;
+  font-size: 12px;
+  border-bottom: 1px solid #eaeaea;
+  vertical-align: middle;
 }
 
 .business-table tbody tr:hover {
-  background: #f8faff;
+  background: #f6f9ff;
 }
 
-/* Drawer Form */
+.business-table tbody tr:last-child td {
+  border-bottom: 1px solid #dedede;
+}
+
+/* =========================================
+   BUSINESS NAME LINK
+========================================= */
+
+.business-name-link {
+  color: #0866e8;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.business-name-link:hover {
+  color: #004eaa;
+  text-decoration: underline;
+}
+
+.business-name-link:focus-visible {
+  outline: 2px solid #0866e8;
+  outline-offset: 3px;
+}
+
+/* =========================================
+   STATUS BADGES
+========================================= */
+
+.business-status {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.business-status.active {
+  color: #107c10;
+  background-color: #dff6dd;
+}
+
+.business-status.inactive {
+  color: #a4262c;
+  background-color: #fde7e9;
+}
+
+/* =========================================
+   PAGINATION
+========================================= */
+
+.business-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+  padding: 12px 0;
+  margin-top: 0 !important;
+}
+
+.pagination-info {
+  color: #666;
+  font-size: 12px !important;
+}
+
+.pagination-buttons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pagination-buttons .fui-Button {
+  min-width: 36px;
+  height: 30px;
+  font-size: 12px;
+}
+
+.business-pagination select {
+  min-height: 30px;
+  padding: 4px 8px;
+  border: 1px solid #d1d1d1;
+  border-radius: 4px;
+  background: #fff;
+  color: #333;
+  cursor: pointer;
+}
+
+/* =========================================
+   RIGHT SIDE BUSINESS DRAWER
+========================================= */
+
+.business-drawer {
+  background: #fff;
+}
 
 .business-form {
   display: flex;
@@ -143,9 +329,12 @@
   margin: 5px 0;
   font-size: 16px;
   font-weight: 600;
+  color: #242424;
 }
 
-/* Form Rows */
+/* =========================================
+   FORM ROWS
+========================================= */
 
 .form-row {
   display: grid;
@@ -153,7 +342,9 @@
   gap: 12px;
 }
 
-/* Contact Section */
+/* =========================================
+   CONTACT SECTION
+========================================= */
 
 .contact-section {
   border: 1px solid #e5e5e5;
@@ -164,20 +355,30 @@
 .contact-section-header {
   width: 100%;
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
   padding: 14px;
   border: none;
   background: #f7f8fa;
   color: #333;
   font-size: 14px;
   font-weight: 600;
+  text-align: left;
   cursor: pointer;
 }
 
+.contact-section-header:hover {
+  background: #edf3fc;
+}
+
 .contact-section-header span {
-  /* color: #0866e8; */
-  font-size: 18px;
+  font-size: 14px;
+}
+
+.contact-toggle-icon {
+  font-size: 20px !important;
+  font-weight: 400;
+  line-height: 1;
 }
 
 .contact-section-body {
@@ -187,7 +388,9 @@
   padding: 15px;
 }
 
-/* Contact Options */
+/* =========================================
+   CONTACT OPTIONS
+========================================= */
 
 .contact-mode {
   display: flex;
@@ -235,17 +438,9 @@
   font-size: 11px;
 }
 
-.business-name-link {
-  color: #0f6cbd;
-  cursor: pointer;
-  font-weight: 500;
-}
-
-.business-name-link:hover {
-  text-decoration: underline;
-}
-
-/* Form Actions */
+/* =========================================
+   FORM ACTIONS
+========================================= */
 
 .form-actions {
   display: flex;
@@ -255,85 +450,10 @@
   padding-top: 15px;
   border-top: 1px solid #eeeeee;
 }
-/* Business Toolbar */
 
-.business-toolbar {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  margin: 20px 0 24px;
-}
-
-/* Left Side - Reserved for Future Content */
-
-.business-toolbar-left {
-  flex: 1;
-  min-width: 0;
-}
-
-/* Right Side - Search and Filters */
-
-.business-filters {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 12px;
-  flex-shrink: 0;
-}
-
-/* Search Input */
-
-.business-search {
-  width: 260px;
-  min-width: 200px;
-}
-
-/* Status Dropdown */
-
-.business-status-filter {
-  width: 145px;
-  min-width: 130px;
-}
-
-/* Business Type Dropdown */
-
-.business-type-filter {
-  width: 180px;
-  min-width: 150px;
-}
-
-/* Consistent Control Height */
-
-.business-filters .business-search,
-.business-filters .business-status-filter,
-.business-filters .business-type-filter {
-  flex-shrink: 0;
-}
-
-/* Status Badge */
-
-.business-status {
-  display: inline-block;
-  padding: 4px 10px;
-  border-radius: 12px;
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.business-status.active {
-  color: #107c10;
-  background-color: #dff6dd;
-}
-
-.business-status.inactive {
-  color: #a4262c;
-  background-color: #fde7e9;
-}
-
-/* Tablet Responsive */
+/* =========================================
+   TABLET RESPONSIVE
+========================================= */
 
 @media (max-width: 900px) {
   .business-toolbar {
@@ -349,44 +469,28 @@
     justify-content: flex-end;
     flex-wrap: wrap;
   }
+
+  .business-table {
+    min-width: 900px;
+  }
 }
 
-/* Mobile Responsive */
+/* =========================================
+   MOBILE RESPONSIVE
+========================================= */
 
 @media (max-width: 600px) {
-  .business-filters {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    width: 100%;
+  .clients-page {
+    padding: 10px 0;
   }
-
-  .business-search {
-    grid-column: 1 / -1;
-    width: 100%;
-  }
-
-  .business-status-filter,
-  .business-type-filter {
-    width: 100%;
-    min-width: 0;
-  }
-}
-
-
-@media (max-width: 768px) {
-  .business-filters {
-    grid-template-columns: 1fr;
-  }
-}
-
-
-/* Responsive */
-
-@media (max-width: 600px) {
 
   .clients-header {
-    align-items: flex-start;
     flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .clients-header h2 {
+    font-size: 19px;
   }
 
   .clients-tabs {
@@ -395,11 +499,48 @@
   }
 
   .clients-tab {
-    white-space: nowrap;
+    flex-shrink: 0;
+    font-size: 12px;
+  }
+
+  .business-toolbar {
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .business-toolbar-left {
+    width: 100%;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+  }
+
+  .business-filters {
+    display: grid;
+    grid-template-columns: 1fr;
+    width: 100%;
+    gap: 10px;
+  }
+
+  .business-search,
+  .business-status-filter {
+    width: 100%;
+    min-width: 0;
   }
 
   .form-row {
     grid-template-columns: 1fr;
   }
 
+  .business-pagination {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .pagination-buttons {
+    justify-content: flex-start;
+  }
+
+  .form-actions {
+    flex-wrap: wrap;
+  }
 }
